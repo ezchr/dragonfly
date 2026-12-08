@@ -1,9 +1,11 @@
 package javasession
 
 import (
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/play"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // dimSections is how many chunk sections a Java client expects in a dimension (its dimension
@@ -21,18 +23,9 @@ func dimSections(dim string) int {
 // writeRespawn sends the respawn packet for dim. keep: 1 attributes, 2 entity data.
 func (s *Session) writeRespawn(dim string, c session.Controllable, keep byte) {
 	w := s.packet()
-	w.VarInt(s.ver.RegistryID("minecraft:dimension_type", dim))
-	w.String(dim)
-	w.Int64(0)
-	w.VarInt(gameModeID(c.GameMode()))
-	w.VarInt(0)
-	w.Bool(false)
-	w.Bool(false)
-	w.Bool(false) // no death location
-	w.VarInt(0)
-	w.VarInt(63)
+	s.writeSpawnInfo(w, dim, gameModeID(c.GameMode()))
 	w.Byte(keep)
-	s.queue(v777.ClientboundPlayRespawn, w)
+	s.queue(v778.ClientboundPlayRespawn, w)
 }
 
 // switchWorld follows the player into another world (portals, teleports between worlds).
@@ -55,7 +48,7 @@ func (s *Session) switchWorld(tx *world.Tx, w *world.World, c session.Controllab
 		p := s.packet()
 		p.Byte(13) // start waiting for level chunks
 		p.Float32(0)
-		s.queue(v777.ClientboundPlayGameEvent, p)
+		s.queue(v778.ClientboundPlayGameEvent, p)
 		s.resendInventory()
 		s.SendAbilities(c)
 		s.SendHealth(c.Health(), c.MaxHealth(), c.Absorption())
@@ -97,5 +90,18 @@ func (s *Session) removeAllEntities() {
 	for _, id := range ids {
 		w.VarInt(id)
 	}
-	s.queue(v777.ClientboundPlayRemoveEntities, w)
+	s.queue(v778.ClientboundPlayRemoveEntities, w)
+}
+
+// writeSpawnInfo writes the spawn info the login and respawn packets share (26.4 dropped the hashed
+// seed and the debug flag): no previous game mode, not flat (that only changes the void fog
+// height), no death location, sea level 63.
+func (s *Session) writeSpawnInfo(w *wire.Writer, dim string, gameMode int32) {
+	play.WriteSpawnInfo(w, s.ver, &play.SpawnInfo{
+		DimensionType:    s.ver.RegistryID("minecraft:dimension_type", dim),
+		Dimension:        dim,
+		GameMode:         gameMode,
+		PreviousGameMode: -1,
+		SeaLevel:         63,
+	})
 }

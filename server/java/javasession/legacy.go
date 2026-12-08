@@ -1,9 +1,9 @@
 package javasession
 
 import (
-	v776 "github.com/df-mc/dragonfly/server/java/protocol/v776"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v776 "github.com/ezchr/go-mcjava/v776"
 )
 
 // handleLegacy handles a packet of an older client version that the newest version (whose ids
@@ -16,3 +16,7 @@ func (s *Session) handleLegacy(id int32, body []byte) error {
 	}
 	return nil
 }
+
+// is262 reports whether the client speaks 26.2 (776), whose layouts differ from 26.3s and 26.4s
+// in the packets the session checks this for (sign update, animate, particles, position sync).
+func (s *Session) is262() bool { return s.ver != nil && s.ver.Protocol < 777 }

@@ -9,11 +9,11 @@ import (
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity/effect"
 	"github.com/df-mc/dragonfly/server/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/particle"
 	"github.com/df-mc/dragonfly/server/world/sound"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -63,7 +63,7 @@ func (s *Session) probe(tx *world.Tx, c session.Controllable) {
 	w.VarInt(selfEntityID)
 	s.writeLivingFxData(w, c)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 
 	b := cube.PosFromVec3(pos).Side(cube.FaceDown)
 	s.ViewBlockAction(b, block.OpenAction{})

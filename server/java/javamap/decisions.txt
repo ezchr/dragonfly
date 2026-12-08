@@ -9,7 +9,7 @@
 # i <Bedrock item>[@meta]  <Java item>  <origin>
 # g <Bedrock biome id>  <Java biome>  <origin>
 # d <Java block or Bedrock name>  <properties>  <source>      (javamap.NeighbourDependent)
-java	26.3
+java	26.4
 B	acacia_button button_pressed_bit facing_direction	acacia_button face facing powered	geyser
 	0 0	ceiling north false
 	0 1	floor north false
@@ -9984,8 +9984,8 @@ B	jigsaw facing_direction rotation	jigsaw orientation	geyser
 	5 1	down_west
 	5 2	down_south
 	5 3	down_east
-B	jukebox -	jukebox has_record	geyser
-	-	false
+B	jukebox -	jukebox has_record playlist_mode	geyser
+	-	false false
 B	jungle_button button_pressed_bit facing_direction	jungle_button face facing powered	geyser
 	0 0	ceiling north false
 	0 1	floor north false

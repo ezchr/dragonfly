@@ -6,11 +6,11 @@ import (
 
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
 	"github.com/google/uuid"
 )
 
@@ -42,7 +42,7 @@ func OpenInventory(p *player.Player, tx *world.Tx, title string, inv *inventory.
 	s.closeMenu(tx, p, true)
 	m := &menu{
 		kind: menuChest, size: n, inv: inv, virtual: true, onClose: onClose, sel: -1,
-		typ: v777.BuiltinID("minecraft:menu", fmt.Sprintf("minecraft:generic_9x%d", n/9)),
+		typ: v778.BuiltinID("minecraft:menu", fmt.Sprintf("minecraft:generic_9x%d", n/9)),
 		w:   tx.World(),
 	}
 	m.id = st.nextWindowID()
@@ -54,7 +54,7 @@ func OpenInventory(p *player.Player, tx *world.Tx, title string, inv *inventory.
 	w.VarInt(version.Map(st.menus, m.typ))
 	t := bedrockText(title)
 	t.Write(w)
-	s.queue(v777.ClientboundPlayOpenScreen, w)
+	s.queue(v778.ClientboundPlayOpenScreen, w)
 	s.syncWindow(tx, p, m)
 	m.shown = inv.Slots()
 	return true

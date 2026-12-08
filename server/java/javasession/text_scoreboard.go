@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/player/scoreboard"
 	"github.com/df-mc/dragonfly/server/textcolour"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/google/uuid"
 )
 
@@ -48,18 +48,18 @@ func (s *Session) SendScoreboard(sb *scoreboard.Scoreboard) {
 		w.String(sidebarObjective)
 		w.Byte(objectiveAdd)
 		writeObjectiveInfo(w, sb.Name())
-		s.queue(v777.ClientboundPlaySetObjective, w)
+		s.queue(v778.ClientboundPlaySetObjective, w)
 		w = s.packet()
 		w.VarInt(slotSidebar)
 		w.String(sidebarObjective)
-		s.queue(v777.ClientboundPlaySetDisplayObjective, w)
+		s.queue(v778.ClientboundPlaySetDisplayObjective, w)
 		ts.sbShown, ts.sbName, ts.sbLines = true, sb.Name(), ts.sbLines[:0]
 	} else if ts.sbName != sb.Name() {
 		w := s.packet()
 		w.String(sidebarObjective)
 		w.Byte(objectiveUpdate)
 		writeObjectiveInfo(w, sb.Name())
-		s.queue(v777.ClientboundPlaySetObjective, w)
+		s.queue(v778.ClientboundPlaySetObjective, w)
 		ts.sbName = sb.Name()
 	}
 	// Java sorts the sidebar by score, highest first. Dragonfly puts lines[0] on top (or, for a
@@ -95,14 +95,14 @@ func (s *Session) SendScoreboard(sb *scoreboard.Scoreboard) {
 		} else {
 			w.Bool(false) // the objective's number format
 		}
-		s.queue(v777.ClientboundPlaySetScore, w)
+		s.queue(v778.ClientboundPlaySetScore, w)
 	}
 	for i := n; i < len(ts.sbLines); i++ {
 		w := s.packet()
 		w.String(lineOwners[i])
 		w.Bool(true)
 		w.String(sidebarObjective)
-		s.queue(v777.ClientboundPlayResetScore, w)
+		s.queue(v778.ClientboundPlayResetScore, w)
 	}
 	ts.sbLines, ts.sbDesc, ts.sbScores = append(ts.sbLines[:0], lines...), desc, shown
 }
@@ -127,7 +127,7 @@ func (s *Session) RemoveScoreboard() {
 	w := s.packet()
 	w.String(sidebarObjective)
 	w.Byte(objectiveRemove)
-	s.queue(v777.ClientboundPlaySetObjective, w)
+	s.queue(v778.ClientboundPlaySetObjective, w)
 	ts.sbShown, ts.sbName, ts.sbLines = false, "", ts.sbLines[:0]
 }
 
@@ -249,7 +249,7 @@ func (s *Session) applyNameTag(e world.Entity, tag string) {
 		w.VarInt(1)
 		w.String(name)
 	}
-	s.queue(v777.ClientboundPlaySetPlayerTeam, w)
+	s.queue(v778.ClientboundPlaySetPlayerTeam, w)
 	ts.teams[u] = team
 }
 
@@ -375,11 +375,11 @@ func (s *Session) applyScoreTag(e world.Entity, tag string) {
 		w.String(belowObjective)
 		w.Byte(objectiveAdd)
 		writeObjectiveInfo(w, "")
-		s.queue(v777.ClientboundPlaySetObjective, w)
+		s.queue(v778.ClientboundPlaySetObjective, w)
 		w = s.packet()
 		w.VarInt(slotBelowName)
 		w.String(belowObjective)
-		s.queue(v777.ClientboundPlaySetDisplayObjective, w)
+		s.queue(v778.ClientboundPlaySetDisplayObjective, w)
 		ts.belowName = true
 	}
 	if ts.scoreShown == nil {
@@ -396,7 +396,7 @@ func (s *Session) applyScoreTag(e world.Entity, tag string) {
 	w.Bool(true)  // number format:
 	w.VarInt(2)   // fixed
 	writeText(w, tag)
-	s.queue(v777.ClientboundPlaySetScore, w)
+	s.queue(v778.ClientboundPlaySetScore, w)
 	ts.scoreShown[u] = name
 }
 
@@ -406,7 +406,7 @@ func (s *Session) resetScoreTag(owner string) {
 	w.String(owner)
 	w.Bool(true)
 	w.String(belowObjective)
-	s.queue(v777.ClientboundPlayResetScore, w)
+	s.queue(v778.ClientboundPlayResetScore, w)
 }
 
 // forgetEntityText drops what this client was sent about e's name and score tag: the team that
@@ -433,7 +433,7 @@ func (s *Session) forgetEntityText(e world.Entity) {
 		w := s.packet()
 		w.String(team)
 		w.Byte(1) // remove
-		s.queue(v777.ClientboundPlaySetPlayerTeam, w)
+		s.queue(v778.ClientboundPlaySetPlayerTeam, w)
 		delete(ts.teams, u)
 	}
 	if owner, ok := ts.scoreShown[u]; ok {

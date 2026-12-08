@@ -8,13 +8,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player/dialogue"
 	"github.com/df-mc/dragonfly/server/player/form"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // Forms are shown as Java dialogs (show_dialog, 1.21.6+), built from the form's Bedrock JSON so
@@ -189,7 +189,7 @@ func (s *Session) SendForm(f form.Form) {
 	text.Key(w, text.TagCompound, "exit_action")
 	writeButtonBody(w, text.Translatable("gui.cancel"), formAction, id, -2)
 	w.Byte(text.TagEnd)
-	s.queue(v777.ClientboundPlayShowDialog, w)
+	s.queue(v778.ClientboundPlayShowDialog, w)
 }
 
 // javaKeys are Bedrock UI translation keys (form buttons such as form.YesButton) that Java has too.
@@ -359,7 +359,7 @@ func writeButtonBody(w *wire.Writer, label text.Component, action string, id, bu
 
 // CloseForm closes an open dialog.
 func (s *Session) CloseForm() {
-	s.queue(v777.ClientboundPlayClearDialog, s.packet())
+	s.queue(v778.ClientboundPlayClearDialog, s.packet())
 }
 
 // SendDialogue shows an NPC dialogue as a dialog: the NPC's name as the title, the text as the
@@ -398,7 +398,7 @@ func (s *Session) SendDialogue(d dialogue.Dialogue, _ world.Entity) {
 	text.Key(w, text.TagCompound, "exit_action")
 	writeButtonBody(w, text.Translatable("gui.cancel"), dialogueAction, id, -2)
 	w.Byte(text.TagEnd)
-	s.queue(v777.ClientboundPlayShowDialog, w)
+	s.queue(v778.ClientboundPlayShowDialog, w)
 }
 
 // CloseDialogue closes an open NPC dialogue.

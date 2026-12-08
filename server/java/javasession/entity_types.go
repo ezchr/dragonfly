@@ -4,9 +4,9 @@ import (
 	"sync"
 
 	"github.com/df-mc/dragonfly/server/entity"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -60,7 +60,7 @@ func javaEntity(e world.Entity) (typ, data int32, ok bool) {
 		}
 		name = j
 	}
-	typ = v777.BuiltinID("minecraft:entity_type", name)
+	typ = v778.BuiltinID("minecraft:entity_type", name)
 	if typ < 0 {
 		return 0, 0, false
 	}
@@ -119,7 +119,7 @@ func (s *Session) viewOtherEntity(e world.Entity) {
 	w.Angle(float32(rot.Yaw()))
 	w.Angle(float32(rot.Yaw()))
 	w.VarInt(data)
-	s.queue(v777.ClientboundPlayAddEntity, w)
+	s.queue(v778.ClientboundPlayAddEntity, w)
 	s.setTrack(id, pos, rot)
 	s.viewEntityMeta(e, id)
 	s.viewCustomName(e, id)
@@ -154,5 +154,5 @@ func (s *Session) viewEntityMeta(e world.Entity, id int32) {
 	w.VarInt(7)                      // ITEM_STACK serializer
 	js.EncodeFor(w, s.items().proto) // item and component ids of the client version
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }

@@ -1,6 +1,7 @@
 package javasession
 
 import (
+	"github.com/ezchr/go-mcjava/play"
 	"hash/maphash"
 	"reflect"
 	"slices"
@@ -8,12 +9,12 @@ import (
 	"time"
 
 	"github.com/df-mc/dragonfly/server/cmd"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player/chat"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -38,7 +39,8 @@ const (
 	commandRefresh  = 5 * time.Second
 )
 
-// Brigadier argument parser ids (minecraft:command_argument_type, 26.3).
+// Argument parsers of the tree's nodes (26.3's minecraft:command_argument_type ids, as names
+// only: play.WriteArgument writes each version's).
 const (
 	parserBool    = 0
 	parserDouble  = 2
@@ -68,6 +70,26 @@ type cmdNode struct {
 	prop     int32 // string mode / entity flags; -1 for none
 	children []int32
 	redirect int32 // -1 for none
+}
+
+// argument is the node's parser as play names it.
+func (n *cmdNode) argument() play.Argument {
+	switch n.parser {
+	case parserBool:
+		return play.ArgBool
+	case parserDouble:
+		return play.ArgDouble
+	case parserInteger:
+		return play.ArgInteger
+	case parserEntity:
+		return play.ArgEntity
+	case parserVec3:
+		return play.ArgVec3
+	}
+	if n.prop == stringGreedy {
+		return play.ArgGreedy
+	}
+	return play.ArgWord
 }
 
 type cmdTree struct {
@@ -269,9 +291,9 @@ func argumentOf(p cmd.ParamInfo, last bool) cmdNode {
 	return n
 }
 
-// encode writes the commands packet body. args maps the parser ids (minecraft:command_argument_type,
-// 26.3) to the client version's (nil: unchanged).
-func (t *cmdTree) encode(w *wire.Writer, args []int32) {
+// encode writes the commands packet body for a client of version v: the argument types are a
+// registry of their own in 26.4 (see play.WriteArgument).
+func (t *cmdTree) encode(w *wire.Writer, v *version.Version) {
 	w.VarInt(int32(len(t.nodes)))
 	for _, n := range t.nodes {
 		flags := n.kind
@@ -296,15 +318,7 @@ func (t *cmdTree) encode(w *wire.Writer, args []int32) {
 		if n.kind != nodeArgument {
 			continue
 		}
-		w.VarInt(version.Map(args, n.parser))
-		switch n.parser {
-		case parserInteger, parserDouble:
-			w.Byte(0) // no min, no max
-		case parserString:
-			w.VarInt(n.prop)
-		case parserEntity:
-			w.Byte(byte(n.prop))
-		}
+		play.WriteArgument(w, v, n.argument(), byte(n.prop))
 	}
 	w.VarInt(0) // root
 }
@@ -316,11 +330,7 @@ var cmdSeed = maphash.MakeSeed()
 func (s *Session) sendCommands(c session.Controllable) {
 	t := buildCommandTree(c)
 	w := s.packet()
-	var args []int32
-	if l := s.legacy(); l != nil {
-		args = l.argumentType
-	}
-	t.encode(w, args)
+	t.encode(w, s.ver)
 	h := maphash.Bytes(cmdSeed, w.B)
 	ts := s.txt()
 	ts.mu.Lock()
@@ -331,7 +341,7 @@ func (s *Session) sendCommands(c session.Controllable) {
 		s.writers.Put(w)
 		return
 	}
-	s.queue(v777.ClientboundPlayCommands, w)
+	s.queue(v778.ClientboundPlayCommands, w)
 }
 
 // SpawnText starts the text side once the player is in the world: it subscribes the player to

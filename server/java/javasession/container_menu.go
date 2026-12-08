@@ -9,9 +9,9 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/item/recipe"
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // A menu is a Java container window: the player's own inventory (window 0) or a block's window.
@@ -466,7 +466,7 @@ func menuFor(b any) (m *menu, titleC text.Component, ok bool) {
 	case menuBeacon:
 		name = "minecraft:beacon"
 	}
-	m.typ = v777.BuiltinID("minecraft:menu", name)
+	m.typ = v778.BuiltinID("minecraft:menu", name)
 	if m.typ < 0 {
 		return nil, text.Component{}, false
 	}

@@ -12,11 +12,11 @@ import (
 
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/player/form"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/google/uuid"
 )
@@ -83,7 +83,7 @@ func TestSignEdit(t *testing.T) {
 		tx.SetBlock(far, block.Sign{Wood: block.OakWood()}, nil)
 	})
 	send := func(b []byte) {
-		if handled, err := s.handleTextPacket(v777.ServerboundPlaySignUpdate, b); !handled || err != nil {
+		if handled, err := s.handleTextPacket(v778.ServerboundPlaySignUpdate, b); !handled || err != nil {
 			t.Fatalf("sign_update: handled %v err %v", handled, err)
 		}
 	}
@@ -206,10 +206,10 @@ func TestNameTagForget(t *testing.T) {
 	for _, o := range s.take() {
 		r := wire.NewReader(o.w.B)
 		switch o.id {
-		case v777.ClientboundPlaySetPlayerTeam:
+		case v778.ClientboundPlaySetPlayerTeam:
 			r.String(64)
 			team = r.Byte() == 1
-		case v777.ClientboundPlayResetScore:
+		case v778.ClientboundPlayResetScore:
 			reset = true
 		}
 	}

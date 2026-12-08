@@ -6,11 +6,11 @@ import (
 	"github.com/df-mc/dragonfly/server/event"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // container_click modes (ContainerInput).
@@ -30,7 +30,7 @@ func (s *Session) handleInventoryPacket(id int32, body []byte) (handled bool, er
 	r := wire.NewReader(body)
 	st := s.items()
 	switch id {
-	case v777.ServerboundPlaySetCarriedItem:
+	case v778.ServerboundPlaySetCarriedItem:
 		slot := int(r.Int16())
 		if r.Err != nil {
 			return true, r.Err
@@ -43,7 +43,7 @@ func (s *Session) handleInventoryPacket(id int32, body []byte) (handled bool, er
 			defer st.changingSlot.Store(false)
 			_ = c.SetHeldSlot(slot)
 		})
-	case v777.ServerboundPlaySetCreativeModeSlot:
+	case v778.ServerboundPlaySetCreativeModeSlot:
 		slot := int(r.Int16())
 		if r.Err != nil {
 			return true, r.Err
@@ -70,7 +70,7 @@ func (s *Session) handleInventoryPacket(id int32, body []byte) (handled bool, er
 			}
 		})
 		return true, r.Err
-	case v777.ServerboundPlayContainerClick:
+	case v778.ServerboundPlayContainerClick:
 		var k click
 		window := r.VarInt()
 		stateID := r.VarInt()
@@ -92,25 +92,25 @@ func (s *Session) handleInventoryPacket(id int32, body []byte) (handled bool, er
 			return true, r.Err
 		}
 		s.do(func(tx *world.Tx, c session.Controllable) { s.containerClick(tx, c, window, stateID, k, changed[:n]) })
-	case v777.ServerboundPlayContainerClose:
+	case v778.ServerboundPlayContainerClose:
 		window := r.VarInt()
 		if r.Err != nil {
 			return true, r.Err
 		}
 		s.do(func(tx *world.Tx, c session.Controllable) { s.clientClosed(tx, c, window) })
-	case v777.ServerboundPlayContainerButtonClick:
+	case v778.ServerboundPlayContainerButtonClick:
 		window, button := r.VarInt(), r.VarInt()
 		if r.Err != nil {
 			return true, r.Err
 		}
 		s.do(func(tx *world.Tx, c session.Controllable) { s.menuButton(tx, c, window, int(button)) })
-	case v777.ServerboundPlayRenameItem:
+	case v778.ServerboundPlayRenameItem:
 		name := r.String(32767)
 		if r.Err != nil {
 			return true, r.Err
 		}
 		s.do(func(tx *world.Tx, c session.Controllable) { s.renameItem(tx, c, name) })
-	case v777.ServerboundPlaySetBeacon:
+	case v778.ServerboundPlaySetBeacon:
 		var effects [2]int32
 		for i := range effects {
 			effects[i] = -1

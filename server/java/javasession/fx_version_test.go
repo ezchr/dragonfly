@@ -11,12 +11,12 @@ import (
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity/effect"
-	v776 "github.com/df-mc/dragonfly/server/java/protocol/v776"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/world/particle"
 	"github.com/df-mc/dragonfly/server/world/sound"
+	v776 "github.com/ezchr/go-mcjava/v776"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -81,11 +81,6 @@ func TestFxNamesResolve262(t *testing.T) {
 	if version.V776.BlockState(barrierState) == 1 {
 		t.Error("barrier state")
 	}
-	for _, p := range []int32{parserBool, parserDouble, parserInteger, parserString, parserEntity, parserVec3} {
-		if version.Map(l.argumentType, p) != p {
-			t.Errorf("command parser %d moved in 26.2: check its properties", p)
-		}
-	}
 	if l.particleBlock < 0 || l.particlePortal < 0 {
 		t.Error("block / portal particle")
 	}
@@ -117,7 +112,7 @@ func parseParticles262(t *testing.T, b []byte) int32 {
 	case id("entity_effect"):
 		r.Int32()
 	case id("item"):
-		if it := r.VarInt(); it != v776.BuiltinID("minecraft:item", "minecraft:egg") {
+		if it := r.VarInt(); it != v776.BuiltinID("minecraft:item", "minecraft:egg") && it != v776.BuiltinID("minecraft:item", "minecraft:snowball") {
 			t.Fatalf("item %d", it)
 		}
 		r.VarInt()
@@ -146,12 +141,12 @@ func TestEverySound262(t *testing.T) {
 		}
 		for _, p := range out {
 			switch p.id {
-			case v777.ClientboundPlaySound:
+			case v778.ClientboundPlaySound:
 				r := wire.NewReader(p.w.B)
 				if id := r.VarInt() - 1; id >= int32(n) {
 					t.Errorf("%T: sound %d out of the 26.2 range", snd, id)
 				}
-			case v777.ClientboundPlayLevelEvent:
+			case v778.ClientboundPlayLevelEvent:
 				typ := checkLevelEvent(t, p.w.B)
 				if typ >= 2014 && typ <= 2020 || typ == 1053 || typ == 1054 {
 					t.Errorf("%T: level event %d is 26.3 only", snd, typ)
@@ -163,7 +158,7 @@ func TestEverySound262(t *testing.T) {
 	}
 	// The wax-on level event plays the sound itself in 26.2.
 	s.ViewSound(pos, sound.SignWaxed{})
-	if out := s.take(); len(out) != 1 || out[0].id != v777.ClientboundPlayLevelEvent {
+	if out := s.take(); len(out) != 1 || out[0].id != v778.ClientboundPlayLevelEvent {
 		t.Errorf("sign waxed: %d packets", len(out))
 	}
 	// A disc's song is the 26.2 jukebox_song id.
@@ -196,9 +191,9 @@ func TestEveryParticle262(t *testing.T) {
 			continue
 		}
 		switch out[0].id {
-		case v777.ClientboundPlayLevelParticles:
+		case v778.ClientboundPlayLevelParticles:
 			parseParticles262(t, out[0].w.B)
-		case v777.ClientboundPlayLevelEvent:
+		case v778.ClientboundPlayLevelEvent:
 			if typ := checkLevelEvent(t, out[0].w.B); typ >= 2014 && typ <= 2020 {
 				t.Errorf("%T: level event %d is 26.3 only", pa, typ)
 			}
@@ -251,13 +246,13 @@ func TestPositionSync262(t *testing.T) {
 		id  int32
 		hex string
 	}{
-		{v777.ClientboundPlayMoveEntityPosRot, "07" + "1000" + "ffff" + "0002" + "40" + "07" + "01"},
-		{v777.ClientboundPlayRotateHead, "0740"},
-		{v777.ClientboundPlayMoveEntityPos, "07" + "0001" + "0002" + "0003" + "00"},
-		{v777.ClientboundPlayMoveEntityRot, "07" + "40" + "07" + "01"},
-		{v777.ClientboundPlayEntityPositionSync, "07" + "3ff0000000000000" + "4000000000000000" + "4008000000000000" +
+		{v778.ClientboundPlayMoveEntityPosRot, "07" + "1000" + "ffff" + "0002" + "40" + "07" + "01"},
+		{v778.ClientboundPlayRotateHead, "0740"},
+		{v778.ClientboundPlayMoveEntityPos, "07" + "0001" + "0002" + "0003" + "00"},
+		{v778.ClientboundPlayMoveEntityRot, "07" + "40" + "07" + "01"},
+		{v778.ClientboundPlayEntityPositionSync, "07" + "3ff0000000000000" + "4000000000000000" + "4008000000000000" +
 			"0000000000000000" + "0000000000000000" + "0000000000000000" + "42b40000" + "41200000" + "01"},
-		{v777.ClientboundPlayRotateHead, "0740"},
+		{v778.ClientboundPlayRotateHead, "0740"},
 	}
 	if len(out) != len(want) {
 		t.Fatalf("%d packets", len(out))
@@ -305,11 +300,16 @@ func TestCommandParsers262(t *testing.T) {
 	arg := tr.add(cmdNode{kind: nodeArgument, name: "v", parser: parserVec3, exec: true, redirect: -1})
 	tr.nodes[root].children = []int32{lit}
 	tr.nodes[lit].children = []int32{arg}
-	var a, b wire.Writer
-	tr.encode(&a, nil)
-	tr.encode(&b, legacyTables[version.V776].argumentType)
-	if hex.EncodeToString(a.B) != hex.EncodeToString(b.B) {
+	// 26.2 and 26.3 write vec3 (id 10) without properties; 26.4 has its own id (61) and a flag.
+	var a, b, c wire.Writer
+	tr.encode(&a, version.V777)
+	tr.encode(&b, version.V776)
+	tr.encode(&c, version.Newest)
+	if hex.EncodeToString(a.B) != hex.EncodeToString(b.B) || !strings.Contains(hex.EncodeToString(a.B), "01760a") {
 		t.Errorf("26.2 tree %x, 26.3 %x", b.B, a.B)
+	}
+	if !strings.Contains(hex.EncodeToString(c.B), "01763d01") {
+		t.Errorf("26.4 tree %x", c.B)
 	}
 }
 

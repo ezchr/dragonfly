@@ -11,12 +11,12 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/sound"
+	jitem "github.com/ezchr/go-mcjava/item"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // Results of the windows that make something: the crafting grids and the work stations. Java
@@ -643,7 +643,7 @@ func beaconEffectData(t effect.LastingType, p *jitem.Proto) int32 {
 	}
 	for _, e := range beaconEffects {
 		if e.bedrock == id {
-			return p.Effect(v777.BuiltinID("minecraft:mob_effect", e.java)) + 1
+			return p.Effect(v778.BuiltinID("minecraft:mob_effect", e.java)) + 1
 		}
 	}
 	return 0
@@ -674,7 +674,7 @@ func (s *Session) setBeacon(tx *world.Tx, c session.Controllable, primary, secon
 			return nil, true
 		}
 		for _, e := range beaconEffects {
-			if v777.BuiltinID("minecraft:mob_effect", e.java) != java {
+			if v778.BuiltinID("minecraft:mob_effect", e.java) != java {
 				continue
 			}
 			level := e.level

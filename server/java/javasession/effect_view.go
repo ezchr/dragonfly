@@ -5,10 +5,10 @@ import (
 
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity/effect"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // update_mob_effect flags.
@@ -57,7 +57,7 @@ func (s *Session) SendEffect(e effect.Effect) {
 	w.VarInt(int32(e.Level() - 1))
 	w.VarInt(dur)
 	w.Byte(flags)
-	s.queue(v777.ClientboundPlayUpdateMobEffect, w)
+	s.queue(v778.ClientboundPlayUpdateMobEffect, w)
 }
 
 // SendEffectRemoval removes one of the player's own effects.
@@ -74,11 +74,11 @@ func (s *Session) SendEffectRemoval(t effect.Type) {
 	w := s.packet()
 	w.VarInt(selfEntityID)
 	w.VarInt(id)
-	s.queue(v777.ClientboundPlayRemoveMobEffect, w)
+	s.queue(v778.ClientboundPlayRemoveMobEffect, w)
 }
 
 // attributeMovementSpeed is minecraft:movement_speed in the minecraft:attribute registry.
-var attributeMovementSpeed = v777.BuiltinID("minecraft:attribute", "minecraft:movement_speed")
+var attributeMovementSpeed = v778.BuiltinID("minecraft:attribute", "minecraft:movement_speed")
 
 // SendSpeed sets the player's movement speed. Dragonfly's speed already holds sprinting (x1.3) and
 // the speed and slowness effects, so it is sent as the base value without modifiers: the client
@@ -97,7 +97,7 @@ func (s *Session) SendSpeed(speed float64) {
 	w.VarInt(attr)
 	w.Float64(speed)
 	w.VarInt(0) // modifiers
-	s.queue(v777.ClientboundPlayUpdateAttributes, w)
+	s.queue(v778.ClientboundPlayUpdateAttributes, w)
 }
 
 // LivingEntity metadata (26.3): after Entity's 0-7 come flags 8, health 9, effect particles 10,

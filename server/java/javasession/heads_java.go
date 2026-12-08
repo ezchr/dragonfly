@@ -2,8 +2,8 @@ package javasession
 
 import (
 	"github.com/df-mc/dragonfly/server/item"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
+	jitem "github.com/ezchr/go-mcjava/item"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/google/uuid"
 )
 

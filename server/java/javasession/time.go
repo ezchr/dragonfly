@@ -1,7 +1,7 @@
 package javasession
 
 import (
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // ViewTime sets the time of day. 26.3 keeps time in world clocks: set_time carries the game time
@@ -22,7 +22,7 @@ func (s *Session) ViewTime(t int) {
 	w.VarLong(int64(t))
 	w.Float32(0)
 	w.Float32(rate)
-	s.queue(v777.ClientboundPlaySetTime, w)
+	s.queue(v778.ClientboundPlaySetTime, w)
 }
 
 // ViewTimeCycle turns the daylight cycle on or off.
@@ -52,7 +52,7 @@ func (s *Session) ViewWeather(raining, thunder bool) {
 		w := s.packet()
 		w.Byte(id)
 		w.Float32(v)
-		s.queue(v777.ClientboundPlayGameEvent, w)
+		s.queue(v778.ClientboundPlayGameEvent, w)
 	}
 	if raining {
 		event(1, 0) // start raining

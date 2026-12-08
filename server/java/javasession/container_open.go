@@ -7,11 +7,11 @@ import (
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // menu returns the open window (the player's inventory if no block window is open).
@@ -73,7 +73,7 @@ func (s *Session) OpenBlockContainer(pos cube.Pos, tx *world.Tx) {
 	w.VarInt(m.id)
 	w.VarInt(version.Map(st.menus, m.typ))
 	title.Write(w)
-	s.queue(v777.ClientboundPlayOpenScreen, w)
+	s.queue(v778.ClientboundPlayOpenScreen, w)
 	s.syncWindow(tx, c, m)
 }
 
@@ -90,7 +90,7 @@ func (s *Session) closeMenu(tx *world.Tx, c session.Controllable, send bool) {
 	if send {
 		w := s.packet()
 		w.VarInt(m.id)
-		s.queue(v777.ClientboundPlayContainerClose, w)
+		s.queue(v778.ClientboundPlayContainerClose, w)
 	}
 	switch {
 	case tx.World() == m.w:
@@ -236,7 +236,7 @@ func (s *Session) syncWindow(tx *world.Tx, c session.Controllable, m *menu) {
 		s.writeStack(w, v.slots[js])
 	}
 	s.writeStack(w, v.cursor)
-	s.queue(v777.ClientboundPlayContainerSetContent, w)
+	s.queue(v778.ClientboundPlayContainerSetContent, w)
 	s.syncMenuData(tx, c, m, v)
 }
 
@@ -349,7 +349,7 @@ func (s *Session) sendData(window int32, key int, val int32) {
 	w.VarInt(window)
 	w.Int16(int16(key))
 	w.Int16(int16(val))
-	s.queue(v777.ClientboundPlayContainerSetData, w)
+	s.queue(v778.ClientboundPlayContainerSetData, w)
 }
 
 func durTicks(d time.Duration) int32 { return int32(d / (50 * time.Millisecond)) }
@@ -377,7 +377,7 @@ func (s *Session) sendWindowSlot(window int32, js int, it item.Stack) {
 	w.VarInt(s.items().nextStateID())
 	w.Int16(int16(js))
 	s.writeStack(w, it)
-	s.queue(v777.ClientboundPlayContainerSetSlot, w)
+	s.queue(v778.ClientboundPlayContainerSetSlot, w)
 }
 
 // ViewFurnaceUpdate updates the progress arrow and flame of the open furnace.

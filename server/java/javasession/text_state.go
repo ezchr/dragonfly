@@ -3,12 +3,12 @@ package javasession
 import (
 	"sync"
 
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player/dialogue"
 	"github.com/df-mc/dragonfly/server/player/form"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/google/uuid"
 )
 
@@ -86,5 +86,5 @@ func (s *Session) sendSystem(c *text.Component, overlay bool) {
 	w := s.packet()
 	c.Write(w)
 	w.Bool(overlay)
-	s.queue(v777.ClientboundPlaySystemChat, w)
+	s.queue(v778.ClientboundPlaySystemChat, w)
 }

@@ -9,10 +9,10 @@ import (
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -22,7 +22,7 @@ import (
 func (s *Session) handleTextPacket(id int32, body []byte) (handled bool, err error) {
 	r := wire.NewReader(body)
 	switch id {
-	case v777.ServerboundPlayChat:
+	case v778.ServerboundPlayChat:
 		msg := r.String(256)
 		// timestamp, salt, optional signature, acknowledgements: ignored.
 		if r.Err != nil {
@@ -33,7 +33,7 @@ func (s *Session) handleTextPacket(id int32, body []byte) (handled bool, err err
 			return true, nil
 		}
 		s.inTx(func(c session.Controllable) { c.Chat(msg) })
-	case v777.ServerboundPlayChatCommand, v777.ServerboundPlayChatCommandSigned:
+	case v778.ServerboundPlayChatCommand, v778.ServerboundPlayChatCommandSigned:
 		command := r.String(32767)
 		if r.Err != nil {
 			return true, r.Err
@@ -42,17 +42,17 @@ func (s *Session) handleTextPacket(id int32, body []byte) (handled bool, err err
 			return true, nil
 		}
 		s.inTx(func(c session.Controllable) { c.ExecuteCommand("/" + command) })
-	case v777.ServerboundPlayChatAck, v777.ServerboundPlayChatSessionUpdate, v777.ServerboundPlayCommandSuggestion:
+	case v778.ServerboundPlayChatAck, v778.ServerboundPlayChatSessionUpdate, v778.ServerboundPlayCommandSuggestion:
 		// Nothing to do: no signed chat, no server-side suggestions yet.
-	case v777.ServerboundPlayCustomClickAction:
+	case v778.ServerboundPlayCustomClickAction:
 		ident := r.String(32767)
 		payload := r.ByteArray(65536)
 		if r.Err != nil {
 			return true, r.Err
 		}
 		s.handleClickAction(ident, payload)
-	case v777.ServerboundPlaySignUpdate:
-		pos, lines, front := readSignUpdate(r, s.ver.Native())
+	case v778.ServerboundPlaySignUpdate:
+		pos, lines, front := readSignUpdate(r, !s.is262())
 		if r.Err != nil {
 			return true, r.Err
 		}
@@ -92,14 +92,14 @@ func (s *Session) OpenSign(pos cube.Pos, frontSide bool) {
 	w := s.packet()
 	w.Position(pos[0], pos[1], pos[2])
 	switch {
-	case !s.ver.Native():
+	case s.is262():
 		w.Bool(frontSide) // 26.2: isFrontText
 	case frontSide:
 		w.VarInt(1) // SignTextSlot: BACK 0, FRONT 1
 	default:
 		w.VarInt(0)
 	}
-	s.queue(v777.ClientboundPlayOpenSignEditor, w)
+	s.queue(v778.ClientboundPlayOpenSignEditor, w)
 }
 
 // signGrant is the one sign edit OpenSign allowed.

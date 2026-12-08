@@ -1,8 +1,8 @@
 package javasession
 
 import (
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // soundSource is Java's SoundSource (the sound packet's category), by ordinal.
@@ -50,12 +50,13 @@ var (
 	jukeboxSongs [32]int32
 
 	javaEggItem      int32
+	javaSnowballItem int32
 	barrierState     int32
 	decoratedPotJava int32
 )
 
 func soundEventID(name string) int32 {
-	return v777.BuiltinID("minecraft:sound_event", "minecraft:"+name)
+	return v778.BuiltinID("minecraft:sound_event", "minecraft:"+name)
 }
 
 func init() {
@@ -76,10 +77,10 @@ func init() {
 		soundIDs[i] = soundEventID(n)
 	}
 	for i, n := range particleNames {
-		particleIDs[i] = v777.BuiltinID("minecraft:particle_type", "minecraft:"+n)
+		particleIDs[i] = v778.BuiltinID("minecraft:particle_type", "minecraft:"+n)
 	}
 
-	reg := v777.Builtin["minecraft:sound_event"]
+	reg := v778.Builtin["minecraft:sound_event"]
 	soundByName = make(map[string]int32, len(reg)+len(bedrockSoundNames))
 	for name, id := range reg {
 		soundByName[name[len("minecraft:"):]] = id
@@ -102,23 +103,24 @@ func init() {
 		mobEffects[i] = -1
 	}
 	for id, name := range bedrockEffectNames {
-		mobEffects[id] = v777.BuiltinID("minecraft:mob_effect", "minecraft:"+name)
+		mobEffects[id] = v778.BuiltinID("minecraft:mob_effect", "minecraft:"+name)
 	}
 	for i := range jukeboxSongs {
 		jukeboxSongs[i] = -1
 	}
 	for i, name := range discSongs {
-		jukeboxSongs[i] = v777.RegistryID("minecraft:jukebox_song", "minecraft:"+name)
+		jukeboxSongs[i] = v778.RegistryID("minecraft:jukebox_song", "minecraft:"+name)
 	}
 
-	javaEggItem = v777.BuiltinID("minecraft:item", "minecraft:egg")
+	javaEggItem = v778.BuiltinID("minecraft:item", "minecraft:egg")
+	javaSnowballItem = v778.BuiltinID("minecraft:item", "minecraft:snowball")
 	barrierState = javaBlockDefaultState("minecraft:barrier")
-	decoratedPotJava = v777.BuiltinID("minecraft:block", "minecraft:decorated_pot")
+	decoratedPotJava = v778.BuiltinID("minecraft:block", "minecraft:decorated_pot")
 }
 
 // javaBlockDefaultState returns the first state of a Java block, or 0.
 func javaBlockDefaultState(name string) int32 {
-	id := v777.BuiltinID("minecraft:block", name)
+	id := v778.BuiltinID("minecraft:block", name)
 	if id < 0 || int(id) >= len(blockFirstState) {
 		return 0
 	}

@@ -6,9 +6,9 @@ import (
 
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/google/uuid"
 )
 
@@ -55,7 +55,7 @@ func (s *Session) blockEventFor(pos cube.Pos, javaBlock int32, b0, b1 byte) {
 	w.Byte(b0)
 	w.Byte(b1)
 	w.VarInt(javaBlock)
-	s.queue(v777.ClientboundPlayBlockEvent, w)
+	s.queue(v778.ClientboundPlayBlockEvent, w)
 }
 
 // javaStateAt is the Java state of the block at pos in the chunks this client has. Viewer methods
@@ -194,7 +194,7 @@ func (s *Session) blockDestruction(id int32, pos cube.Pos, stage byte) {
 	w.VarInt(id)
 	w.Position(pos[0], pos[1], pos[2])
 	w.Byte(stage)
-	s.queue(v777.ClientboundPlayBlockDestruction, w)
+	s.queue(v778.ClientboundPlayBlockDestruction, w)
 }
 
 // stopCracks stops the crack timers of a closed session.
@@ -228,7 +228,7 @@ func (s *Session) ViewEntityWake(e world.Entity) {
 	w.VarInt(dataTypeOptBlockPos)
 	w.Bool(false)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }
 
 // ViewSleepingPlayers shows how many players sleep, like vanilla's action bar message.
@@ -239,7 +239,7 @@ func (s *Session) ViewSleepingPlayers(sleeping, max int) {
 	c := text.Translatable("sleep.players_sleeping", text.Plain(strconv.Itoa(sleeping)), text.Plain(strconv.Itoa(max)))
 	w := s.packet()
 	c.Write(w)
-	s.queue(v777.ClientboundPlaySetActionBarText, w)
+	s.queue(v778.ClientboundPlaySetActionBarText, w)
 }
 
 // ViewEntityAnimation plays a Bedrock resource pack animation (animate_entity). Java has no

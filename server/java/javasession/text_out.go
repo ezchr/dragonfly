@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/df-mc/dragonfly/server/cmd"
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/player/chat"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"golang.org/x/text/language"
 )
 
@@ -75,7 +75,7 @@ func (s *Session) SendJukeboxPopup(message string) { s.SendActionBarMessage(mess
 func (s *Session) SendActionBarMessage(message string) {
 	w := s.packet()
 	writeText(w, message)
-	s.queue(v777.ClientboundPlaySetActionBarText, w)
+	s.queue(v778.ClientboundPlaySetActionBarText, w)
 }
 
 // SendToast shows a toast. Java has no server toasts without advancements, so it is a chat line:
@@ -95,7 +95,7 @@ func (s *Session) SetTitleDurations(fadeIn, remain, fadeOut time.Duration) {
 	w.Int32(ticks(fadeIn))
 	w.Int32(ticks(remain))
 	w.Int32(ticks(fadeOut))
-	s.queue(v777.ClientboundPlaySetTitlesAnimation, w)
+	s.queue(v778.ClientboundPlaySetTitlesAnimation, w)
 }
 
 func ticks(d time.Duration) int32 {
@@ -106,14 +106,14 @@ func ticks(d time.Duration) int32 {
 func (s *Session) SendTitle(t string) {
 	w := s.packet()
 	writeText(w, t)
-	s.queue(v777.ClientboundPlaySetTitleText, w)
+	s.queue(v778.ClientboundPlaySetTitleText, w)
 }
 
 // SendSubtitle sets the subtitle shown with the title.
 func (s *Session) SendSubtitle(t string) {
 	w := s.packet()
 	writeText(w, t)
-	s.queue(v777.ClientboundPlaySetSubtitleText, w)
+	s.queue(v778.ClientboundPlaySetSubtitleText, w)
 }
 
 // Boss bar: one bar per session, under a fixed UUID.
@@ -154,7 +154,7 @@ func (s *Session) SendBossBar(t string, colour uint8, health float64) {
 		w.VarInt(col)
 		w.VarInt(0) // no notches
 		w.Byte(0)   // no flags (darken sky, boss music, fog)
-		s.queue(v777.ClientboundPlayBossEvent, w)
+		s.queue(v778.ClientboundPlayBossEvent, w)
 		ts.bossShown, ts.bossText, ts.bossColour, ts.bossHealth = true, t, col, hp
 		return
 	}
@@ -163,7 +163,7 @@ func (s *Session) SendBossBar(t string, colour uint8, health float64) {
 		w.UUID(bossUUID)
 		w.VarInt(bossName)
 		writeText(w, t)
-		s.queue(v777.ClientboundPlayBossEvent, w)
+		s.queue(v778.ClientboundPlayBossEvent, w)
 		ts.bossText = t
 	}
 	if hp != ts.bossHealth {
@@ -171,7 +171,7 @@ func (s *Session) SendBossBar(t string, colour uint8, health float64) {
 		w.UUID(bossUUID)
 		w.VarInt(bossProgress)
 		w.Float32(hp)
-		s.queue(v777.ClientboundPlayBossEvent, w)
+		s.queue(v778.ClientboundPlayBossEvent, w)
 		ts.bossHealth = hp
 	}
 	if col != ts.bossColour {
@@ -180,7 +180,7 @@ func (s *Session) SendBossBar(t string, colour uint8, health float64) {
 		w.VarInt(bossStyle)
 		w.VarInt(col)
 		w.VarInt(0)
-		s.queue(v777.ClientboundPlayBossEvent, w)
+		s.queue(v778.ClientboundPlayBossEvent, w)
 		ts.bossColour = col
 	}
 }
@@ -197,7 +197,7 @@ func (s *Session) RemoveBossBar() {
 	w := s.packet()
 	w.UUID(bossUUID)
 	w.VarInt(bossRemove)
-	s.queue(v777.ClientboundPlayBossEvent, w)
+	s.queue(v778.ClientboundPlayBossEvent, w)
 }
 
 // SendCommandOutput shows a command's output in chat: messages as they are, errors in red, like

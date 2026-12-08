@@ -1,19 +1,20 @@
 package javasession
 
 import (
+	"github.com/ezchr/go-mcjava/play"
 	"math"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
 // damageGeneric is minecraft:generic in the damage_type registry.
-var damageGeneric = v777.RegistryID("minecraft:damage_type", "minecraft:generic")
+var damageGeneric = v778.RegistryID("minecraft:damage_type", "minecraft:generic")
 
 // LivingEntity.DATA_HEALTH_ID, a FLOAT.
 const dataLivingHealth = 9
@@ -102,7 +103,7 @@ func (s *Session) ViewEntity(e world.Entity) {
 	w.Angle(float32(rot.Yaw()))
 	w.Angle(float32(rot.Yaw())) // head
 	w.VarInt(0)
-	s.queue(v777.ClientboundPlayAddEntity, w)
+	s.queue(v778.ClientboundPlayAddEntity, w)
 	s.setTrack(id, pos, rot)
 	s.viewPlayerNameTag(p)
 	s.sendSkinParts(id, skinPartsOf(u)) // else the outer skin layer is not drawn: a flat skin
@@ -156,7 +157,7 @@ func (s *Session) HideEntity(e world.Entity) {
 	w := s.packet()
 	w.VarInt(1)
 	w.VarInt(id)
-	s.queue(v777.ClientboundPlayRemoveEntities, w)
+	s.queue(v778.ClientboundPlayRemoveEntities, w)
 	s.forgetEntityText(e)
 	s.forgetRiding(e.H())
 	if p, ok := e.(*player.Player); ok {
@@ -246,7 +247,7 @@ func (s *Session) syncEntity(id int32, pos mgl64.Vec3, rot cube.Rotation, onGrou
 	t.yaw, t.pitch, t.hd = yaw, pitch, yaw
 	s.entMu.Unlock()
 
-	if !s.ver.Native() {
+	if s.is262() {
 		s.positionSync262(id, fits, moved, turned, headTurned, d, yaw, pitch, pos, rot, onGround)
 		return
 	}
@@ -265,7 +266,7 @@ func (s *Session) syncEntity(id int32, pos mgl64.Vec3, rot cube.Rotation, onGrou
 			w.Int16(int16(d[2]))
 			w.Byte(yaw)
 			w.Byte(pitch)
-			s.queue(v777.ClientboundPlayMoveEntityPosRot, w)
+			s.queue(v778.ClientboundPlayMoveEntityPosRot, w)
 		case moved:
 			w := s.packet()
 			w.VarInt(id)
@@ -273,37 +274,34 @@ func (s *Session) syncEntity(id int32, pos mgl64.Vec3, rot cube.Rotation, onGrou
 			w.Int16(int16(d[0]))
 			w.Int16(int16(d[1]))
 			w.Int16(int16(d[2]))
-			s.queue(v777.ClientboundPlayMoveEntityPos, w)
+			s.queue(v778.ClientboundPlayMoveEntityPos, w)
 		case turned:
 			w := s.packet()
 			w.VarInt(id)
 			w.Bool(onGround)
 			w.Byte(yaw)
 			w.Byte(pitch)
-			s.queue(v777.ClientboundPlayMoveEntityRot, w)
+			s.queue(v778.ClientboundPlayMoveEntityRot, w)
 		}
 		if headTurned {
 			w := s.packet()
 			w.VarInt(id)
 			w.Byte(yaw)
-			s.queue(v777.ClientboundPlayRotateHead, w)
+			s.queue(v778.ClientboundPlayRotateHead, w)
 		}
 		return
 	}
 	w := s.packet()
-	w.VarInt(id)
-	w.VarInt(0) // PositionPath.LINEAR
-	w.Float64(pos[0])
-	w.Float64(pos[1])
-	w.Float64(pos[2])
-	w.Float32(float32(rot.Yaw()))
-	w.Float32(float32(rot.Pitch()))
-	w.Bool(onGround)
-	s.queue(v777.ClientboundPlayEntityPositionSync, w)
+	yaw32 := float32(rot.Yaw())
+	play.EntityPositionSync(w, s.ver, id, pos[0], pos[1], pos[2], yaw32, float32(rot.Pitch()), yaw32, onGround)
+	s.queue(v778.ClientboundPlayEntityPositionSync, w)
+	if play.SyncHasHeadYaw(s.ver) {
+		return // 26.4 sends the head yaw in the sync
+	}
 	w = s.packet()
 	w.VarInt(id)
-	w.Angle(float32(rot.Yaw()))
-	s.queue(v777.ClientboundPlayRotateHead, w)
+	w.Angle(yaw32)
+	s.queue(v778.ClientboundPlayRotateHead, w)
 }
 
 // positionSync262 writes positionSync's packets in the 26.2 layouts: delta moves are three shorts
@@ -322,7 +320,7 @@ func (s *Session) positionSync262(id int32, fits, moved, turned, headTurned bool
 			w.Byte(yaw)
 			w.Byte(pitch)
 			w.Bool(onGround)
-			s.queue(v777.ClientboundPlayMoveEntityPosRot, w)
+			s.queue(v778.ClientboundPlayMoveEntityPosRot, w)
 		case moved:
 			w := s.packet()
 			w.VarInt(id)
@@ -330,20 +328,20 @@ func (s *Session) positionSync262(id int32, fits, moved, turned, headTurned bool
 			w.Int16(int16(d[1]))
 			w.Int16(int16(d[2]))
 			w.Bool(onGround)
-			s.queue(v777.ClientboundPlayMoveEntityPos, w)
+			s.queue(v778.ClientboundPlayMoveEntityPos, w)
 		case turned:
 			w := s.packet()
 			w.VarInt(id)
 			w.Byte(yaw)
 			w.Byte(pitch)
 			w.Bool(onGround)
-			s.queue(v777.ClientboundPlayMoveEntityRot, w)
+			s.queue(v778.ClientboundPlayMoveEntityRot, w)
 		}
 		if headTurned {
 			w := s.packet()
 			w.VarInt(id)
 			w.Byte(yaw)
-			s.queue(v777.ClientboundPlayRotateHead, w)
+			s.queue(v778.ClientboundPlayRotateHead, w)
 		}
 		return
 	}
@@ -358,11 +356,11 @@ func (s *Session) positionSync262(id int32, fits, moved, turned, headTurned bool
 	w.Float32(float32(rot.Yaw()))
 	w.Float32(float32(rot.Pitch()))
 	w.Bool(onGround)
-	s.queue(v777.ClientboundPlayEntityPositionSync, w)
+	s.queue(v778.ClientboundPlayEntityPositionSync, w)
 	w = s.packet()
 	w.VarInt(id)
 	w.Angle(float32(rot.Yaw()))
-	s.queue(v777.ClientboundPlayRotateHead, w)
+	s.queue(v778.ClientboundPlayRotateHead, w)
 }
 
 // setTrack records what an add_entity told the client: the delta base starts at the spawn position.
@@ -385,7 +383,7 @@ func (s *Session) ViewEntityVelocity(e world.Entity, vel mgl64.Vec3) {
 	w := s.packet()
 	w.VarInt(id)
 	w.LpVec3(vel[0], vel[1], vel[2])
-	s.queue(v777.ClientboundPlaySetEntityMotion, w)
+	s.queue(v778.ClientboundPlaySetEntityMotion, w)
 }
 
 // ViewEntityAction plays an entity animation.
@@ -407,23 +405,23 @@ func (s *Session) ViewEntityAction(e world.Entity, a world.EntityAction) {
 		w.VarInt(dataTypeFloat)
 		w.Float32(0)
 		w.Byte(0xff)
-		s.queue(v777.ClientboundPlaySetEntityData, w)
+		s.queue(v778.ClientboundPlaySetEntityData, w)
 		w = s.packet()
 		w.Int32(id)
 		w.Byte(3) // EntityEvent.DEATH
-		s.queue(v777.ClientboundPlayEntityEvent, w)
+		s.queue(v778.ClientboundPlayEntityEvent, w)
 	case entity.SwingArmAction:
 		if id == selfEntityID {
 			s.selfSwingCount().Add(1)
 			return // the client already swung
 		}
-		if !s.ver.Native() {
+		if s.is262() {
 			// 26.2 has no swing_animation: animate action 0 swings the main hand (the client casts
 			// the entity to LivingEntity; SwingArmAction is only sent for living entities).
 			w := s.packet()
 			w.VarInt(id)
 			w.Byte(animate262SwingMainHand)
-			s.queue(v777.ClientboundPlayAnimate, w)
+			s.queue(v778.ClientboundPlayAnimate, w)
 			return
 		}
 		// 26.3 swings with swing_animation (animate no longer has a swing action).
@@ -432,7 +430,7 @@ func (s *Session) ViewEntityAction(e world.Entity, a world.EntityAction) {
 		w.VarInt(0) // main hand
 		w.VarInt(1) // SwingAnimationType.WHACK
 		w.VarInt(6) // duration in ticks (SwingAnimation.DEFAULT)
-		s.queue(v777.ClientboundPlaySwingAnimation, w)
+		s.queue(v778.ClientboundPlaySwingAnimation, w)
 	case entity.HurtAction:
 		// damage_event makes the client play both the hurt animation and the entity's hurt sound.
 		dt := damageGeneric
@@ -445,7 +443,7 @@ func (s *Session) ViewEntityAction(e world.Entity, a world.EntityAction) {
 		w.VarInt(0) // no cause entity
 		w.VarInt(0) // no direct entity
 		w.Bool(false)
-		s.queue(v777.ClientboundPlayDamageEvent, w)
+		s.queue(v778.ClientboundPlayDamageEvent, w)
 	case entity.CriticalHitAction:
 		s.animate(id, 1) // CRITICAL_HIT
 	case entity.EnchantedHitAction:
@@ -457,7 +455,7 @@ func (s *Session) ViewEntityAction(e world.Entity, a world.EntityAction) {
 // 26.2 numbers them by id instead: 0 swing main hand, 2 wake up, 3 swing off hand, 4 critical
 // hit, 5 magic critical hit.
 func (s *Session) animate(id int32, action byte) {
-	if !s.ver.Native() {
+	if s.is262() {
 		if int(action) >= len(animate262) {
 			return
 		}
@@ -466,7 +464,7 @@ func (s *Session) animate(id int32, action byte) {
 	w := s.packet()
 	w.VarInt(id)
 	w.Byte(action)
-	s.queue(v777.ClientboundPlayAnimate, w)
+	s.queue(v778.ClientboundPlayAnimate, w)
 }
 
 // animate262 maps the 26.3 animate actions (ordinals) to the 26.2 action ids.
@@ -487,5 +485,5 @@ func (s *Session) ViewBlockUpdate(pos cube.Pos, b world.Block, layer int) {
 	w := s.packet()
 	w.Position(pos[0], pos[1], pos[2])
 	w.VarInt(int32(bi.java[rid]))
-	s.queue(v777.ClientboundPlayBlockUpdate, w)
+	s.queue(v778.ClientboundPlayBlockUpdate, w)
 }

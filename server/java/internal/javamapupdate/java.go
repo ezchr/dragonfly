@@ -1,6 +1,8 @@
 package main
 
 import (
+	v778 "github.com/ezchr/go-mcjava/v778"
+
 	"encoding/json"
 	"go/ast"
 	"go/parser"
@@ -191,6 +193,9 @@ func itemNames(ids map[string]int) map[int]string {
 
 // loadBiomeNames reads the minecraft:worldgen/biome entries of a javagen registries.go (protocol/vNNN). The
 // worldgen registries are data driven, so Mojang's registries.json report does not list them.
+// newestBiomes are the Java biome names of go-mcjava's newest version, by protocol id.
+var newestBiomes = v778.Registries["minecraft:worldgen/biome"]
+
 func loadBiomeNames(path string) []string {
 	f, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 	check(err)

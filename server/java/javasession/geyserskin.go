@@ -8,10 +8,10 @@ import (
 	"sync"
 	"time"
 
-	jserver "github.com/df-mc/dragonfly/server/java/protocol/server"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	jserver "github.com/ezchr/go-mcjava/server"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // Bedrock players' skins for Java clients, from GeyserMC's global skin database
@@ -277,7 +277,7 @@ func (s *Session) reskinPlayer(h *world.EntityHandle) {
 			w := s.packet()
 			w.VarInt(1)
 			w.UUID(p.UUID())
-			s.queue(v777.ClientboundPlayPlayerInfoRemove, w)
+			s.queue(v778.ClientboundPlayPlayerInfoRemove, w)
 			// What the world sends a viewer for an entity coming into view (world.showEntity).
 			s.ViewEntity(e)
 			s.ViewEntityItems(e)

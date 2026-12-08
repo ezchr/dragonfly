@@ -14,9 +14,9 @@ import (
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/potion"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/biome"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 func TestMain(m *testing.M) {
@@ -182,7 +182,7 @@ func TestWaterlogged(t *testing.T) {
 }
 
 func TestBiomes(t *testing.T) {
-	reg := v777.Registries["minecraft:worldgen/biome"]
+	reg := v778.Registries["minecraft:worldgen/biome"]
 	cases := []struct {
 		b    world.Biome
 		want string

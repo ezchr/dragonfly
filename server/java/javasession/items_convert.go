@@ -7,11 +7,11 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/potion"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	"github.com/df-mc/dragonfly/server/java/protocol/text"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/textcolour"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	"github.com/ezchr/go-mcjava/text"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // Java item ids the conversion needs.
@@ -52,7 +52,7 @@ type enchantTable struct {
 var enchantments = sync.OnceValue(func() *enchantTable {
 	t := &enchantTable{fromJava: map[int32]item.EnchantmentType{}}
 	for id, name := range bedrockEnchantments {
-		t.toJava[id] = v777.RegistryID("minecraft:enchantment", "minecraft:"+name)
+		t.toJava[id] = v778.RegistryID("minecraft:enchantment", "minecraft:"+name)
 		if et, ok := item.EnchantmentByID(id); ok && t.toJava[id] >= 0 {
 			t.fromJava[t.toJava[id]] = et
 		}

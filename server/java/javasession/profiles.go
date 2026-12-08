@@ -3,8 +3,8 @@ package javasession
 import (
 	"sync"
 
-	jserver "github.com/df-mc/dragonfly/server/java/protocol/server"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
+	jserver "github.com/ezchr/go-mcjava/server"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/google/uuid"
 )
 
@@ -58,7 +58,7 @@ func (s *Session) sendSkinParts(entityID int32, parts byte) {
 	w.VarInt(dataTypeByte)
 	w.Byte(parts)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }
 
 func isJavaPlayer(id uuid.UUID) bool {

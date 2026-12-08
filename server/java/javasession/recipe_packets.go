@@ -4,10 +4,10 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/recipe"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // update_recipes gives the client what it decides on its own: which items each furnace, smithing
@@ -25,7 +25,7 @@ func (s *Session) sendRecipes() {
 	} else {
 		w.B = append(w.B, recipesPacket()...)
 	}
-	s.queue(v777.ClientboundPlayUpdateRecipes, w)
+	s.queue(v778.ClientboundPlayUpdateRecipes, w)
 }
 
 // propertySet is a recipe property set: the items a station slot accepts (newest Java ids).

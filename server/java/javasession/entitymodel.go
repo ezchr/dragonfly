@@ -6,9 +6,9 @@ import (
 
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/google/uuid"
 )
@@ -101,7 +101,7 @@ func (s *Session) viewModel(e world.Entity, id int32, pos mgl64.Vec3, rot cube.R
 	w.VarInt(dataTypeByte)
 	w.Byte(flagInvisible)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 
 	// ItemDisplayRenderer turns the item half a turn about Y before drawing it (so items face
 	// the viewer, as in item frames): undone here, so the model faces the way Yaw says.
@@ -123,7 +123,7 @@ func (s *Session) viewModel(e world.Entity, id int32, pos mgl64.Vec3, rot cube.R
 		w.Angle(float32(partRot.Yaw()))
 		w.Angle(float32(partRot.Yaw()))
 		w.VarInt(0)
-		s.queue(v777.ClientboundPlayAddEntity, w)
+		s.queue(v778.ClientboundPlayAddEntity, w)
 		s.setTrack(pid, pos, partRot)
 
 		js := jitem.Stack{Count: 1, ID: base, ItemModel: p.ItemModel}
@@ -162,7 +162,7 @@ func (s *Session) viewModel(e world.Entity, id int32, pos mgl64.Vec3, rot cube.R
 			w.Byte(p.Display)
 		}
 		w.Byte(0xff)
-		s.queue(v777.ClientboundPlaySetEntityData, w)
+		s.queue(v778.ClientboundPlaySetEntityData, w)
 	}
 	s.entMu.Lock()
 	s.modelParts[id] = ids
@@ -213,5 +213,5 @@ func (s *Session) hideModel(id int32) {
 	for _, pid := range ids {
 		w.VarInt(pid)
 	}
-	s.queue(v777.ClientboundPlayRemoveEntities, w)
+	s.queue(v778.ClientboundPlayRemoveEntities, w)
 }

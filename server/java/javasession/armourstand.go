@@ -2,8 +2,8 @@ package javasession
 
 import (
 	"github.com/df-mc/dragonfly/server/entity"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // Armour stands: Bedrock draws one of 13 poses picked by an index, Java takes a rotation for the
@@ -73,13 +73,13 @@ func (s *Session) viewArmourStand(e world.Entity, id int32) {
 		w.Float32(r[2])
 	}
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 
 	if a.HurtTicks() == 9 {
 		// a fresh hit: the client wobbles the stand and plays the hit sound
 		w := s.packet()
 		w.Int32(id)
 		w.Byte(entityEventArmourStandHit)
-		s.queue(v777.ClientboundPlayEntityEvent, w)
+		s.queue(v778.ClientboundPlayEntityEvent, w)
 	}
 }

@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/df-mc/dragonfly/server"
-	jserver "github.com/df-mc/dragonfly/server/java/protocol/server"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player"
+	jserver "github.com/ezchr/go-mcjava/server"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/google/uuid"
 )
 
@@ -216,7 +216,7 @@ func (s *Session) syncTab(snap map[uuid.UUID]tabEntry) {
 			w.UUID(id)
 			delete(s.tab.shown, id)
 		}
-		s.queue(v777.ClientboundPlayPlayerInfoRemove, w)
+		s.queue(v778.ClientboundPlayPlayerInfoRemove, w)
 		add = append(add, reskin...)
 	}
 	if len(add) > 0 {
@@ -228,7 +228,7 @@ func (s *Session) syncTab(snap map[uuid.UUID]tabEntry) {
 			writeTabAdd(w, id, e, true)
 			s.tab.shown[id] = tabShown{listed: true, gameMode: e.gameMode, sig: propsSig(e.props(id)), display: e.display}
 		}
-		s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+		s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	}
 	if len(renamed) > 0 {
 		w := s.packet()
@@ -245,7 +245,7 @@ func (s *Session) syncTab(snap map[uuid.UUID]tabEntry) {
 			sh.display = e.display
 			s.tab.shown[key] = sh
 		}
-		s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+		s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	}
 
 	var gone []uuid.UUID
@@ -261,7 +261,7 @@ func (s *Session) syncTab(snap map[uuid.UUID]tabEntry) {
 			w.UUID(id)
 			delete(s.tab.shown, id)
 		}
-		s.queue(v777.ClientboundPlayPlayerInfoRemove, w)
+		s.queue(v778.ClientboundPlayPlayerInfoRemove, w)
 	}
 
 	// Pings, as often as vanilla (every 600 ticks).
@@ -277,7 +277,7 @@ func (s *Session) syncTab(snap map[uuid.UUID]tabEntry) {
 			w.UUID(id)
 			w.VarInt(e.latency)
 		}
-		s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+		s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	}
 }
 
@@ -295,7 +295,7 @@ func (s *Session) showTabFor(p *player.Player) {
 	w.Byte(tabAddAll)
 	w.VarInt(1)
 	writeTabAdd(w, id, e, false)
-	s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+	s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	s.tab.shown[id] = tabShown{gameMode: e.gameMode, sig: propsSig(e.props(id)), display: e.display}
 }
 
@@ -310,7 +310,7 @@ func (s *Session) hideTabFor(id uuid.UUID) {
 	w := s.packet()
 	w.VarInt(1)
 	w.UUID(id)
-	s.queue(v777.ClientboundPlayPlayerInfoRemove, w)
+	s.queue(v778.ClientboundPlayPlayerInfoRemove, w)
 }
 
 // showSelfTab lists the player for themselves: the client reads its own skin, game mode (so
@@ -322,7 +322,7 @@ func (s *Session) showSelfTab(name string, gameMode int32) {
 	w.Byte(tabAddAll)
 	w.VarInt(1)
 	writeTabAdd(w, s.selfID, tabEntry{name: tabName(name), gameMode: gameMode}, true)
-	s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+	s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	s.tab.shown[s.selfID] = tabShown{listed: true, gameMode: gameMode}
 }
 
@@ -335,7 +335,7 @@ func (s *Session) updateSelfGameMode(gameMode int32) {
 	w.VarInt(1)
 	w.UUID(s.selfID)
 	w.VarInt(gameMode)
-	s.queue(v777.ClientboundPlayPlayerInfoUpdate, w)
+	s.queue(v778.ClientboundPlayPlayerInfoUpdate, w)
 	if sh, ok := s.tab.shown[s.selfID]; ok {
 		sh.gameMode = gameMode
 		s.tab.shown[s.selfID] = sh

@@ -4,10 +4,10 @@ import (
 	"sync"
 
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jchunk "github.com/df-mc/dragonfly/server/java/protocol/chunk"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
 	"github.com/df-mc/dragonfly/server/world"
+	jchunk "github.com/ezchr/go-mcjava/chunk"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
 )
 
 // buildBlockInfo builds the per-runtime-id tables chunk encoding uses, from the default block
@@ -51,7 +51,7 @@ func blocksFor(v *version.Version) *blockInfo {
 		bi.java[i] = uint32(v.BlockState(int32(src.java[i])))
 		bi.waterlogged[i] = uint32(v.BlockState(int32(src.waterlogged[i])))
 	}
-	bi.biomes = make([]uint32, len(v777.Registries["minecraft:worldgen/biome"]))
+	bi.biomes = make([]uint32, len(v778.Registries["minecraft:worldgen/biome"]))
 	plains := v.RegistryID("minecraft:worldgen/biome", "minecraft:plains")
 	for i := range bi.biomes {
 		if b := v.Synced("minecraft:worldgen/biome", int32(i)); b >= 0 {

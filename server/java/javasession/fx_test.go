@@ -11,12 +11,12 @@ import (
 	"github.com/df-mc/dragonfly/server/block"
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity/effect"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/particle"
 	"github.com/df-mc/dragonfly/server/world/sound"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -52,18 +52,18 @@ func (s *Session) recycle() {
 func TestFxNamesResolve(t *testing.T) {
 	for i, id := range soundIDs {
 		if id < 0 {
-			t.Errorf("sound %q not in 26.3", soundNames[i])
+			t.Errorf("sound %q not in 26.4", soundNames[i])
 		}
 	}
 	for i, id := range particleIDs {
 		if id < 0 {
-			t.Errorf("particle %q not in 26.3", particleNames[i])
+			t.Errorf("particle %q not in 26.4", particleNames[i])
 		}
 	}
 	for i, g := range blockSoundGroups {
 		for j, id := range [5]int32{g.brk, g.step, g.place, g.hit, g.fall} {
-			if id < 0 {
-				t.Errorf("block sound group %d: %q not in 26.3", i, blockSoundGroupDefs[i].names[j])
+			if id < 0 && blockSoundGroupDefs[i].names[j] != "" { // "": the set has no such sound
+				t.Errorf("block sound group %d: %q not in 26.4", i, blockSoundGroupDefs[i].names[j])
 			}
 		}
 	}
@@ -84,7 +84,7 @@ func TestFxNamesResolve(t *testing.T) {
 			t.Errorf("disc %v has no jukebox song", d)
 		}
 	}
-	if len(stateSoundGroup) != javaStateCount || len(v777.Registries) == 0 {
+	if len(stateSoundGroup) != javaStateCount || len(v778.Registries) == 0 {
 		t.Fatal("tables out of date")
 	}
 	if javaEggItem < 0 || barrierState <= 0 || decoratedPotJava < 0 {
@@ -97,10 +97,10 @@ func TestBlockSoundTables(t *testing.T) {
 	if g := soundGroupOf(stone); g.place != soundEventID("block.stone.place") {
 		t.Errorf("stone place sound = %d", g.place)
 	}
-	if b := javaBlockOf(stone); b != v777.BuiltinID("minecraft:block", "minecraft:stone") {
+	if b := javaBlockOf(stone); b != v778.BuiltinID("minecraft:block", "minecraft:stone") {
 		t.Errorf("stone block = %d", b)
 	}
-	if b := javaBlockOf(0); b != v777.BuiltinID("minecraft:block", "minecraft:air") {
+	if b := javaBlockOf(0); b != v778.BuiltinID("minecraft:block", "minecraft:air") {
 		t.Errorf("state 0 block = %d", b)
 	}
 	if b := javaBlockOf(javaStateCount - 1); int(b) != len(blockFirstState)-1 {
@@ -135,7 +135,7 @@ func parseSound(t *testing.T, b []byte) (int32, int32) {
 		if r.Bool() {
 			r.Float32()
 		}
-	} else if int(id) >= len(v777.Builtin["minecraft:sound_event"]) {
+	} else if int(id) >= len(v778.Builtin["minecraft:sound_event"]) {
 		t.Fatalf("sound id %d out of range", id)
 	}
 	src := r.VarInt()
@@ -171,7 +171,7 @@ func parseParticles(t *testing.T, b []byte) int32 {
 		r.VarInt()
 		r.VarInt()
 	case particleIDs[ptFlame], particleIDs[ptNote], particleIDs[ptDrippingWater], particleIDs[ptDrippingLava],
-		particleIDs[ptLava], particleIDs[ptDustPlume], particleIDs[ptExplosionEmitter], particleIDs[ptItemSnowball]:
+		particleIDs[ptLava], particleIDs[ptDustPlume], particleIDs[ptExplosionEmitter]:
 	default:
 		t.Fatalf("unexpected particle type %d", typ)
 	}
@@ -213,9 +213,9 @@ func TestEverySound(t *testing.T) {
 		}
 		for _, p := range out {
 			switch p.id {
-			case v777.ClientboundPlaySound:
+			case v778.ClientboundPlaySound:
 				parseSound(t, p.w.B)
-			case v777.ClientboundPlayLevelEvent:
+			case v778.ClientboundPlayLevelEvent:
 				checkLevelEvent(t, p.w.B)
 			default:
 				t.Errorf("%T: packet %#x", snd, p.id)
@@ -245,9 +245,9 @@ func TestEveryParticle(t *testing.T) {
 			continue
 		}
 		switch out[0].id {
-		case v777.ClientboundPlayLevelParticles:
+		case v778.ClientboundPlayLevelParticles:
 			parseParticles(t, out[0].w.B)
-		case v777.ClientboundPlayLevelEvent:
+		case v778.ClientboundPlayLevelEvent:
 			checkLevelEvent(t, out[0].w.B)
 		default:
 			t.Errorf("%T: packet %#x", pa, out[0].id)
@@ -255,9 +255,11 @@ func TestEveryParticle(t *testing.T) {
 	}
 }
 
-// Bytes vanilla 26.3 sent (tools/capture/fx-vanilla), minus the random seed.
+// Bytes vanilla 26.3 sent (tools/capture/fx-vanilla), minus the random seed: a 26.3 client gets
+// the same.
 func TestFxMatchesVanilla(t *testing.T) {
 	s := fxTestSession()
+	s.ver = version.V777
 	// /particle flame ~ ~1 ~ 0 0 0 0 1
 	w := s.particleType(ptFlame)
 	s.particleAt(w, false, mgl64.Vec3{0.5, -59, -4.5}, 0, 0, 0, 0, 1)
@@ -271,7 +273,7 @@ func TestFxMatchesVanilla(t *testing.T) {
 	w.Int32(argb(color.RGBA{G: 255, A: 255}))
 	s.particleAt(w, false, mgl64.Vec3{0.5, -59, -4.5}, 0, 0, 0, 0, 1)
 	// a registry sound (entity.slime.squish, hostile)
-	s.soundID(mgl64.Vec3{-123.0 / 8, -480.0 / 8, -49.0 / 8}, v777.BuiltinID("minecraft:sound_event", "minecraft:entity.slime.squish"), srcHostile, 0.8, 1.33)
+	s.soundID(mgl64.Vec3{-123.0 / 8, -480.0 / 8, -49.0 / 8}, v778.BuiltinID("minecraft:sound_event", "minecraft:entity.slime.squish"), srcHostile, 0.8, 1.33)
 	out := s.take()
 	tail := "0000" + "3fe0000000000000" + "c04d800000000000" + "c012000000000000" + strings.Repeat("00", 24) + "0100"
 	want := []string{
@@ -339,7 +341,7 @@ func TestCrack(t *testing.T) {
 	s.ViewBlockAction(pos, block.StopCrackAction{})
 	var stages []byte
 	for _, p := range s.take() {
-		if p.id != v777.ClientboundPlayBlockDestruction {
+		if p.id != v778.ClientboundPlayBlockDestruction {
 			t.Fatalf("packet %#x", p.id)
 		}
 		r := wire.NewReader(p.w.B)

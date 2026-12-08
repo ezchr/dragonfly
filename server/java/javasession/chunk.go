@@ -5,10 +5,10 @@ import (
 	"sync"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
-	jchunk "github.com/df-mc/dragonfly/server/java/protocol/chunk"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/chunk"
+	jchunk "github.com/ezchr/go-mcjava/chunk"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // blockInfo is what chunk encoding needs per Dragonfly block runtime id.
@@ -66,7 +66,7 @@ func (s *Session) sendChunkBatch(tx *world.Tx) {
 	if s.chunks.inBatch > 0 {
 		p := s.packet()
 		p.VarInt(int32(s.chunks.inBatch))
-		s.queue(v777.ClientboundPlayChunkBatchFinished, p)
+		s.queue(v778.ClientboundPlayChunkBatchFinished, p)
 		s.batchInFlight.Store(true)
 		s.chunks.inBatch = 0
 	}
@@ -78,7 +78,7 @@ func (s *Session) ViewChunk(pos world.ChunkPos, dim world.Dimension, blockEntiti
 	// client accepts chunks outside batches, batches only pace the sending.
 	if s.chunks.batching {
 		if s.chunks.inBatch == 0 {
-			s.queue(v777.ClientboundPlayChunkBatchStart, s.packet())
+			s.queue(v778.ClientboundPlayChunkBatchStart, s.packet())
 		}
 		s.chunks.inBatch++
 	}
@@ -98,7 +98,7 @@ func (s *Session) ViewChunk(pos world.ChunkPos, dim world.Dimension, blockEntiti
 		s.log.Error("encode chunk", "pos", pos, "err", err)
 		return
 	}
-	s.queue(v777.ClientboundPlayLevelChunkWithLight, p)
+	s.queue(v778.ClientboundPlayLevelChunkWithLight, p)
 	s.chunks.sentMu.Lock()
 	s.chunks.sent[pos] = struct{}{}
 	s.chunks.sentMu.Unlock()
@@ -137,7 +137,7 @@ func (s *Session) forgetChunk(pos world.ChunkPos) {
 	delete(s.chunks.sent, pos)
 	w := s.packet()
 	w.Int64(int64(uint64(uint32(pos[0])) | uint64(uint32(pos[1]))<<32)) // ChunkPos.pack
-	s.queue(v777.ClientboundPlayForgetLevelChunk, w)
+	s.queue(v778.ClientboundPlayForgetLevelChunk, w)
 }
 
 // column converts a Dragonfly chunk. The Column is reused per session.

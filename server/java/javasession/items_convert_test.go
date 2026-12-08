@@ -9,27 +9,53 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/enchantment"
 	"github.com/df-mc/dragonfly/server/item/potion"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
+	jitem "github.com/ezchr/go-mcjava/item"
+	"github.com/ezchr/go-mcjava/version"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
-// Dragonfly stacks whose Java form must be byte-identical to what vanilla 26.3 sent for the /give
-// command (go-mc java/item tests, tools/capture/items-vanilla).
+// Dragonfly stacks whose Java form must be byte-identical to what vanilla 26.4 sent for the /give
+// command (go-mcjava item tests).
 var vanillaStacks = []struct {
 	give string
 	ds   item.Stack
 	hex  string
 }{
 	{"stone 64", item.NewStack(block.Stone{}, 64), "40010000"},
-	{"diamond_sword[enchantments={sharpness:5}]", item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithEnchantments(item.NewEnchantment(enchantment.Sharpness, 5)), "019a0801000d012105"},
-	{"diamond_sword[unbreakable={}]", item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).AsUnbreakable(), "019a08010004"},
-	{`diamond_sword[custom_name="Hello"]`, item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithCustomName("Hello"), "019a0801000608000548656c6c6f"},
-	{`diamond_sword[lore=["Line1","Line2"]]`, item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithLore("Line1", "Line2"), "019a0801000b020800054c696e65310800054c696e6532"},
-	{"enchanted_book[stored_enchantments={sharpness:3}]", item.NewStack(item.EnchantedBook{}, 1).WithEnchantments(item.NewEnchantment(enchantment.Sharpness, 3)), "01f30a01002d012103"},
-	{"leather_helmet[dyed_color=16711680]", item.NewStack(item.Helmet{Tier: item.ArmourTierLeather{Colour: color.RGBA{R: 255, A: 255}}}, 1), "01ac0801002f00ff0000"},
-	{`potion[potion_contents={potion:"minecraft:strong_healing"}]`, item.NewStack(item.Potion{Type: potion.StrongHealing()}, 1), "01f7090100350119000000"},
-	{`tipped_arrow[potion_contents={potion:"minecraft:poison"}] 5`, item.NewStack(item.Arrow{Tip: potion.Poison()}, 5), "05a40b010035011c000000"},
+	{"diamond_sword[enchantments={sharpness:5}]", item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithEnchantments(item.NewEnchantment(enchantment.Sharpness, 5)), "01b10801000d012105"},
+	{"diamond_sword[unbreakable={}]", item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).AsUnbreakable(), "01b108010004"},
+	{`diamond_sword[custom_name="Hello"]`, item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithCustomName("Hello"), "01b10801000608000548656c6c6f"},
+	{`diamond_sword[lore=["Line1","Line2"]]`, item.NewStack(item.Sword{Tier: item.ToolTierDiamond}, 1).WithLore("Line1", "Line2"), "01b10801000b020800054c696e65310800054c696e6532"},
+	{"enchanted_book[stored_enchantments={sharpness:3}]", item.NewStack(item.EnchantedBook{}, 1).WithEnchantments(item.NewEnchantment(enchantment.Sharpness, 3)), "018c0b01002e012103"},
+	{"leather_helmet[dyed_color=16711680]", item.NewStack(item.Helmet{Tier: item.ArmourTierLeather{Colour: color.RGBA{R: 255, A: 255}}}, 1), "01c30801003000ff0000"},
+	{`potion[potion_contents={potion:"minecraft:strong_healing"}]`, item.NewStack(item.Potion{Type: potion.StrongHealing()}, 1), "018f0a0100360119000000"},
+	{`tipped_arrow[potion_contents={potion:"minecraft:poison"}] 5`, item.NewStack(item.Arrow{Tip: potion.Poison()}, 5), "05bd0b010036011c000000"},
+}
+
+// What vanilla 26.3 sent for vanillaStacks, in order (tools/capture/items-vanilla).
+var vanilla263Stacks = []string{
+	"40010000",
+	"019a0801000d012105",
+	"019a08010004",
+	"019a0801000608000548656c6c6f",
+	"019a0801000b020800054c696e65310800054c696e6532",
+	"01f30a01002d012103",
+	"01ac0801002f00ff0000",
+	"01f7090100350119000000",
+	"05a40b010035011c000000",
+}
+
+func TestJavaStackMatchesVanilla263(t *testing.T) {
+	p := jitem.For(version.V777)
+	for i, v := range vanillaStacks {
+		var js jitem.Stack
+		javaStack(v.ds, &js)
+		var w wire.Writer
+		js.EncodeFor(&w, p)
+		if got := hex.EncodeToString(w.B); got != vanilla263Stacks[i] {
+			t.Errorf("%s for 26.3:\n got %s\nwant %s", v.give, got, vanilla263Stacks[i])
+		}
+	}
 }
 
 func javaBytes(ds item.Stack) []byte {

@@ -1,15 +1,16 @@
 package javasession
 
 import (
+	"github.com/ezchr/go-mcjava/play"
 	"time"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
 	"github.com/df-mc/dragonfly/server/entity"
 	"github.com/df-mc/dragonfly/server/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -45,6 +46,7 @@ const (
 	actionDropAll
 	actionDropItem
 	actionReleaseUseItem
+	actionCancelUseItem
 	actionSwapOffhand
 	actionStab
 )
@@ -74,11 +76,8 @@ const (
 func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 	r := wire.NewReader(body)
 	switch id {
-	case v777.ServerboundPlayPlayerAction:
-		action := r.VarInt()
-		if s.ver.Protocol < 777 && action >= actionChangeDestroyDirection {
-			action++ // 26.3 inserted CHANGE_DESTROY_DIRECTION at 1
-		}
+	case v778.ServerboundPlayPlayerAction:
+		action := play.PlayerAction(s.ver, r.VarInt()) // the newest numbering
 		x, y, z := r.Position()
 		face := cube.Face(r.Byte())
 		seq := r.VarInt()
@@ -119,6 +118,8 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 				s.input.breaking = false
 			case actionReleaseUseItem:
 				c.ReleaseItem()
+			case actionCancelUseItem:
+				c.CancelUsingItem()
 			case actionDropAll, actionDropItem:
 				s.dropHeldItem(c, action == actionDropAll)
 			case actionSwapOffhand:
@@ -126,7 +127,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 			}
 		})
 		s.ackBlock(seq)
-	case v777.ServerboundPlayUseItemOn:
+	case v778.ServerboundPlayUseItemOn:
 		hand := r.VarInt()
 		x, y, z := r.Position()
 		face := cube.Face(r.VarInt())
@@ -154,7 +155,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 			})
 		}
 		s.ackBlock(seq)
-	case v777.ServerboundPlayUseItem:
+	case v778.ServerboundPlayUseItem:
 		hand := r.VarInt()
 		seq := r.VarInt()
 		r.Float32()
@@ -172,7 +173,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 			})
 		}
 		s.ackBlock(seq)
-	case v777.ServerboundPlayAttack:
+	case v778.ServerboundPlayAttack:
 		target := r.VarInt()
 		if r.Err != nil {
 			return true, r.Err
@@ -187,7 +188,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 			hit := c.AttackEntity(e)
 			s.log.Debug("attack", "target", target, "hit", hit)
 		})
-	case v777.ServerboundPlayPickItemFromBlock:
+	case v778.ServerboundPlayPickItemFromBlock:
 		// Middle click on a block: the same as a Bedrock block pick.
 		x, y, z := r.Position()
 		r.Bool() // include data (ctrl): Bedrock picks without it
@@ -196,9 +197,9 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 		}
 		pos := cube.Pos{x, y, z}
 		s.do(func(tx *world.Tx, c session.Controllable) { c.PickBlock(pos) })
-	case v777.ServerboundPlayPunch:
+	case v778.ServerboundPlayPunch:
 		s.do(func(tx *world.Tx, c session.Controllable) { c.PunchAir() })
-	case v777.ServerboundPlayInteract:
+	case v778.ServerboundPlayInteract:
 		target := r.VarInt()
 		hand := r.VarInt()
 		cx, cy, cz := r.LpVec3() // where on the entity, relative to its position
@@ -233,7 +234,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 				}
 			})
 		}
-	case v777.ServerboundPlayPlayerInput:
+	case v778.ServerboundPlayPlayerInput:
 		flags := r.Byte()
 		if r.Err != nil {
 			return true, r.Err
@@ -278,7 +279,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 			}
 			s.input.jumping = jump
 		})
-	case v777.ServerboundPlayPlayerCommand:
+	case v778.ServerboundPlayPlayerCommand:
 		r.VarInt() // entity id: always the player
 		action := r.VarInt()
 		r.VarInt()
@@ -297,7 +298,7 @@ func (s *Session) handleInput(id int32, body []byte) (bool, error) {
 				c.StartGliding()
 			}
 		})
-	case v777.ServerboundPlayClientCommand:
+	case v778.ServerboundPlayClientCommand:
 		if action := r.VarInt(); r.Err == nil && action == 0 { // perform respawn
 			s.do(func(tx *world.Tx, c session.Controllable) { c.Respawn() })
 		}
@@ -319,7 +320,7 @@ func (s *Session) do(f func(tx *world.Tx, c session.Controllable)) {
 func (s *Session) ackBlock(seq int32) {
 	w := s.packet()
 	w.VarInt(seq)
-	s.queue(v777.ClientboundPlayBlockChangedAck, w)
+	s.queue(v778.ClientboundPlayBlockChangedAck, w)
 }
 
 // isConsumable reports whether a stack is food or a drink.
@@ -353,7 +354,7 @@ func (s *Session) continueEating(c session.Controllable) {
 	w := s.packet()
 	w.Int32(selfEntityID)
 	w.Byte(9) // EntityEvent.USE_ITEM_COMPLETE
-	s.queue(v777.ClientboundPlayEntityEvent, w)
+	s.queue(v778.ClientboundPlayEntityEvent, w)
 }
 
 // continueBreaking is called every tick while the client holds the break key.

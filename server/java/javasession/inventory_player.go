@@ -8,11 +8,11 @@ import (
 	"github.com/df-mc/dragonfly/server/item"
 	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 )
 
 // Java player inventory window (container id 0) layout.
@@ -295,7 +295,7 @@ func (s *Session) sendInventory() {
 		s.writeStack(w, st.slotItem(js))
 	}
 	s.writeStack(w, st.cursor())
-	s.queue(v777.ClientboundPlayContainerSetContent, w)
+	s.queue(v778.ClientboundPlayContainerSetContent, w)
 }
 
 // resendInventory sends the whole inventory again (after a respawn, or when the client is out of sync).
@@ -307,19 +307,19 @@ func (s *Session) sendSlot(js int, ds item.Stack) {
 	w.VarInt(s.items().nextStateID())
 	w.Int16(int16(js))
 	s.writeStack(w, ds)
-	s.queue(v777.ClientboundPlayContainerSetSlot, w)
+	s.queue(v778.ClientboundPlayContainerSetSlot, w)
 }
 
 func (s *Session) sendCursor(ds item.Stack) {
 	w := s.packet()
 	s.writeStack(w, ds)
-	s.queue(v777.ClientboundPlaySetCursorItem, w)
+	s.queue(v778.ClientboundPlaySetCursorItem, w)
 }
 
 func (s *Session) sendHeldSlot(slot int) {
 	w := s.packet()
 	w.VarInt(int32(slot))
-	s.queue(v777.ClientboundPlaySetHeldSlot, w)
+	s.queue(v778.ClientboundPlaySetHeldSlot, w)
 }
 
 // SendHeldSlot changes the client's selected hotbar slot, unless the client made the change itself.
@@ -355,7 +355,7 @@ func (s *Session) ViewEntityItems(e world.Entity) {
 	s.writeStack(w, main)
 	w.Byte(equipOffHand)
 	s.writeStack(w, off)
-	s.queue(v777.ClientboundPlaySetEquipment, w)
+	s.queue(v778.ClientboundPlaySetEquipment, w)
 }
 
 // ViewEntityArmour shows the armour another entity wears.
@@ -382,7 +382,7 @@ func (s *Session) ViewEntityArmour(e world.Entity) {
 	s.writeStack(w, inv.Chestplate())
 	w.Byte(equipHead)
 	s.writeStack(w, inv.Helmet())
-	s.queue(v777.ClientboundPlaySetEquipment, w)
+	s.queue(v778.ClientboundPlaySetEquipment, w)
 }
 
 // ViewItemCooldown shows a cooldown on an item (the Java cooldown group is the item's id).
@@ -394,5 +394,5 @@ func (s *Session) ViewItemCooldown(it world.Item, d time.Duration) {
 	w := s.packet()
 	w.String(name)
 	w.VarInt(int32(d / (time.Second / 20)))
-	s.queue(v777.ClientboundPlayCooldown, w)
+	s.queue(v778.ClientboundPlayCooldown, w)
 }

@@ -5,9 +5,9 @@ import (
 
 	"github.com/df-mc/dragonfly/server/entity"
 	"github.com/df-mc/dragonfly/server/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
 )
 
 // Riding: Java clients learn who rides what from set_passengers (the vehicle's whole passenger
@@ -111,7 +111,7 @@ func (s *Session) sendPassengers(vehicle *world.EntityHandle) {
 	for _, id := range ids {
 		w.VarInt(id)
 	}
-	s.queue(v777.ClientboundPlaySetPassengers, w)
+	s.queue(v778.ClientboundPlaySetPassengers, w)
 }
 
 // Entity data of a cushion: its colour (Cushion.DATA_COLOR, a DYE_COLOR).
@@ -132,5 +132,5 @@ func (s *Session) viewCushionColour(c *entity.Cushion, id int32) {
 	w.VarInt(dataTypeDyeColour)
 	w.VarInt(int32(colour)) // Java DyeColor ids run white..black like Dragonfly's
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }

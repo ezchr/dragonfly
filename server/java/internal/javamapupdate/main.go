@@ -26,7 +26,7 @@ import (
 var (
 	javaVer     = flag.String("java", "", "target Java version, e.g. 26.3 (default: taken from -reports, .../mojang-<version>/...)")
 	reportsDir  = flag.String("reports", "", "Mojang generated/reports directory of the target Java version (blocks.json, registries.json)")
-	biomesFile  = flag.String("biomes", "", "javagen registries.go of the target version (protocol/vNNN/registries.go), for the Java biome names")
+	biomesFile  = flag.String("biomes", "", "optional javagen registries.go of the target version, for the Java biome names (default: go-mcjava's newest version)")
 	outDir      = flag.String("out", ".", "javamap package directory to write")
 	prevDir     = flag.String("prev", "", "javamap directory holding the previous tables (default: -out)")
 	prevReports = flag.String("prev-reports", "", "bootstrap only: Mojang reports the previous _gen.go tables were made for, when -prev has no decisions.txt")
@@ -45,7 +45,7 @@ func main() {
 	flag.Parse()
 	log.SetFlags(0)
 	log.SetPrefix("javamapupdate: ")
-	if *reportsDir == "" || *biomesFile == "" {
+	if *reportsDir == "" {
 		flag.Usage()
 		os.Exit(2)
 	}
@@ -62,7 +62,10 @@ func main() {
 
 	jd := loadJava(filepath.Join(*reportsDir, "blocks.json"))
 	reg := loadRegistries(filepath.Join(*reportsDir, "registries.json"))
-	javaBiomes := loadBiomeNames(*biomesFile)
+	javaBiomes := newestBiomes
+	if *biomesFile != "" {
+		javaBiomes = loadBiomeNames(*biomesFile)
+	}
 	df := dragonflyStates()
 	dfItems := dragonflyItems()
 	dfBio := dragonflyBiomes()

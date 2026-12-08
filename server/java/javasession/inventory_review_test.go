@@ -18,11 +18,11 @@ import (
 	"github.com/df-mc/dragonfly/server/item/enchantment"
 	"github.com/df-mc/dragonfly/server/item/inventory"
 	"github.com/df-mc/dragonfly/server/java/javamap"
-	jitem "github.com/df-mc/dragonfly/server/java/protocol/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	jitem "github.com/ezchr/go-mcjava/item"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -184,7 +184,7 @@ func TestStaleChestWindow(t *testing.T) {
 		if st.open.Load() != nil {
 			t.Error("stale window still open")
 		}
-		if ids := itemsPackets(s); itemsCount(ids, v777.ClientboundPlayContainerClose) != 1 {
+		if ids := itemsPackets(s); itemsCount(ids, v778.ClientboundPlayContainerClose) != 1 {
 			t.Errorf("no container_close: %v", ids)
 		}
 		if n := itemsTotal(st.inv, item.Diamond{}); n != 0 {
@@ -506,22 +506,22 @@ func TestClickSendsChanges(t *testing.T) {
 		tx.SetBlock(pos, chest, nil)
 		s.OpenBlockContainer(pos, tx)
 		m := st.open.Load()
-		if ids := itemsPackets(s); m == nil || itemsCount(ids, v777.ClientboundPlayContainerSetContent) != 1 {
+		if ids := itemsPackets(s); m == nil || itemsCount(ids, v778.ClientboundPlayContainerSetContent) != 1 {
 			t.Fatalf("open: %v", ids)
 		}
 		itemsClick(s, tx, c, 3, 0, clickPickup)
 		ids := itemsPackets(s)
-		if itemsCount(ids, v777.ClientboundPlayContainerSetContent) != 0 || itemsCount(ids, v777.ClientboundPlayContainerSetSlot) != 1 {
+		if itemsCount(ids, v778.ClientboundPlayContainerSetContent) != 0 || itemsCount(ids, v778.ClientboundPlayContainerSetSlot) != 1 {
 			t.Errorf("pickup sent %v", ids)
 		}
 		// The client's own prediction of other slots is answered too.
 		s.containerClick(tx, c, m.id, st.stateID.Load(), click{slot: 3, button: 0, mode: clickPickup}, []int16{3, 10, 11, 500})
-		if ids := itemsPackets(s); itemsCount(ids, v777.ClientboundPlayContainerSetSlot) != 3 {
+		if ids := itemsPackets(s); itemsCount(ids, v778.ClientboundPlayContainerSetSlot) != 3 {
 			t.Errorf("prediction resync: %v", ids)
 		}
 		// A wrong state id gets the whole window.
 		s.containerClick(tx, c, m.id, st.stateID.Load()-1, click{slot: 3, button: 0, mode: clickPickup}, nil)
-		if ids := itemsPackets(s); itemsCount(ids, v777.ClientboundPlayContainerSetContent) != 1 {
+		if ids := itemsPackets(s); itemsCount(ids, v778.ClientboundPlayContainerSetContent) != 1 {
 			t.Errorf("stale state id: %v", ids)
 		}
 	})

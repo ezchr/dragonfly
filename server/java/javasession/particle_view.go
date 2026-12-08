@@ -5,10 +5,10 @@ import (
 	"image/color"
 
 	"github.com/df-mc/dragonfly/server/block/cube"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/world"
 	"github.com/df-mc/dragonfly/server/world/particle"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -81,7 +81,13 @@ func (s *Session) ViewParticle(pos mgl64.Vec3, p world.Particle) {
 		// 128 portal particles around pos (the destination packed as no difference: 127 each).
 		s.levelEvent(levelEventEndermanTeleport, cube.PosFromVec3(pos), 0x7f7f7f, false)
 	case particle.SnowballPoof:
-		s.simpleParticle(ptItemSnowball, pos, 8)
+		// 26.4 removed item_snowball: vanilla's snowball poof is the item particle of a snowball.
+		w := s.particleType(ptItem)
+		w.VarInt(s.itemID(javaSnowballItem)) // ItemStackTemplate: item, count, empty component patch
+		w.VarInt(1)
+		w.VarInt(0)
+		w.VarInt(0)
+		s.particleAt(w, false, pos, 0, 0, 0, 0, 8)
 	case particle.Heart:
 		s.simpleParticle(ptHeart, pos, 0)
 	case particle.Named:
@@ -137,7 +143,7 @@ func (s *Session) simpleParticle(t jparticle, pos mgl64.Vec3, count int32) {
 // always show, position, spread (or with count 0 the direction), the per-axis max speed, count and
 // randomisation (0: gaussian, like vanilla's /particle).
 func (s *Session) particleAt(w *wire.Writer, override bool, pos mgl64.Vec3, dx, dy, dz, speed float32, count int32) {
-	if !s.ver.Native() {
+	if s.is262() {
 		s.particleAt262(w, override, pos, dx, dy, dz, speed, count)
 		return
 	}
@@ -154,7 +160,7 @@ func (s *Session) particleAt(w *wire.Writer, override bool, pos mgl64.Vec3, dx, 
 	w.Float32(speed)
 	w.VarInt(count)
 	w.VarInt(0)
-	s.queue(v777.ClientboundPlayLevelParticles, w)
+	s.queue(v778.ClientboundPlayLevelParticles, w)
 }
 
 // particleAt262 writes a 26.2 level_particles packet: override limiter, always show, position,
@@ -178,7 +184,7 @@ func (s *Session) particleAt262(opts *wire.Writer, override bool, pos mgl64.Vec3
 	w.Int32(count)
 	w.Raw(opts.B)
 	s.writers.Put(opts)
-	s.queue(v777.ClientboundPlayLevelParticles, w)
+	s.queue(v778.ClientboundPlayLevelParticles, w)
 }
 
 // varIntMinus1 is the VarInt -1, the particle type id of a particle the client's version lacks.

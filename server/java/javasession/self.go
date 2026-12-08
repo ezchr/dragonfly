@@ -2,10 +2,10 @@ package javasession
 
 import (
 	"github.com/df-mc/dragonfly/server/block/cube"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -39,7 +39,7 @@ func (s *Session) SendHealth(health, max, absorption float64) {
 		w.VarInt(dataTypeFloat)
 		w.Float32(float32(absorption))
 		w.Byte(0xff)
-		s.queue(v777.ClientboundPlaySetEntityData, w)
+		s.queue(v778.ClientboundPlaySetEntityData, w)
 	}
 }
 
@@ -57,7 +57,7 @@ func (s *Session) sendVitals(v vitals) {
 	w.Float32(float32(v.health))
 	w.VarInt(int32(v.food))
 	w.Float32(float32(v.saturation))
-	s.queue(v777.ClientboundPlaySetHealth, w)
+	s.queue(v778.ClientboundPlaySetHealth, w)
 }
 
 // SendExperience ...
@@ -66,7 +66,7 @@ func (s *Session) SendExperience(level int, progress float64) {
 	w.Float32(float32(progress))
 	w.VarInt(int32(level))
 	w.VarInt(0) // total experience is only shown on the death screen
-	s.queue(v777.ClientboundPlaySetExperience, w)
+	s.queue(v778.ClientboundPlaySetExperience, w)
 }
 
 // SendGameMode ...
@@ -74,7 +74,7 @@ func (s *Session) SendGameMode(c session.Controllable) {
 	w := s.packet()
 	w.Byte(3) // change game mode
 	w.Float32(float32(gameModeID(c.GameMode())))
-	s.queue(v777.ClientboundPlayGameEvent, w)
+	s.queue(v778.ClientboundPlayGameEvent, w)
 	s.updateSelfGameMode(gameModeID(c.GameMode()))
 	s.SendAbilities(c)
 }
@@ -99,7 +99,7 @@ func (s *Session) SendAbilities(c session.Controllable) {
 	w.Byte(flags)
 	w.Float32(0.05) // flying speed
 	w.Float32(0.1)  // walking speed (field of view)
-	s.queue(v777.ClientboundPlayPlayerAbilities, w)
+	s.queue(v778.ClientboundPlayPlayerAbilities, w)
 }
 
 // SendRespawn is called when the player respawns. It takes the Java client off its death screen;
@@ -114,7 +114,7 @@ func (s *Session) SendRespawn(pos mgl64.Vec3, c session.Controllable) {
 	p := s.packet()
 	p.Byte(13) // start waiting for level chunks
 	p.Float32(0)
-	s.queue(v777.ClientboundPlayGameEvent, p)
+	s.queue(v778.ClientboundPlayGameEvent, p)
 	s.resendLevelInfo()
 	s.resendInventory()
 	s.SendAbilities(c)
@@ -136,7 +136,7 @@ func (s *Session) ViewWorldSpawn(pos cube.Pos) {
 	w.Position(pos[0], pos[1], pos[2])
 	w.Float32(0)
 	w.Float32(0)
-	s.queue(v777.ClientboundPlaySetDefaultSpawnPosition, w)
+	s.queue(v778.ClientboundPlaySetDefaultSpawnPosition, w)
 }
 
 // Entity data (metadata) for the shared entity flags and pose.
@@ -215,7 +215,7 @@ func (s *Session) ViewEntityState(e world.Entity) {
 	w.VarInt(pose)
 	s.writeLivingFxData(w, e)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }
 
 // viewSelfFlags sends the player their own entity flags, as vanilla servers do: the client keeps its
@@ -249,5 +249,5 @@ func (s *Session) viewSelfFlags(e world.Entity) {
 	w.VarInt(dataTypeByte)
 	w.Byte(flags)
 	w.Byte(0xff)
-	s.queue(v777.ClientboundPlaySetEntityData, w)
+	s.queue(v778.ClientboundPlaySetEntityData, w)
 }

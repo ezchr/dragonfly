@@ -6,13 +6,13 @@ import (
 	"strings"
 
 	"github.com/df-mc/dragonfly/server"
-	jserver "github.com/df-mc/dragonfly/server/java/protocol/server"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
-	"github.com/df-mc/dragonfly/server/java/protocol/wire"
 	"github.com/df-mc/dragonfly/server/player"
 	"github.com/df-mc/dragonfly/server/player/chat"
 	"github.com/df-mc/dragonfly/server/session"
 	"github.com/df-mc/dragonfly/server/world"
+	jserver "github.com/ezchr/go-mcjava/server"
+	v778 "github.com/ezchr/go-mcjava/v778"
+	"github.com/ezchr/go-mcjava/wire"
 	"github.com/google/uuid"
 	"golang.org/x/text/language"
 )
@@ -67,7 +67,7 @@ func join(conf Config, tabs *tabList, jp *jserver.Player) {
 			conf.Log.Info("refused java login", "name", jp.Profile.Name, "xuid", xuid, "reason", reason)
 			var w wire.Writer
 			jserver.TextComponent(&w, reason)
-			jp.Conn.Send(v777.ClientboundPlayDisconnect, w.B)
+			jp.Conn.Send(v778.ClientboundPlayDisconnect, w.B)
 			jp.Conn.Close()
 			return
 		}
@@ -152,19 +152,10 @@ func (s *Session) sendLogin(pc player.Config, w *world.World) {
 	p.Bool(false)           // reduced debug info
 	p.Bool(true)            // death screen
 	p.Bool(false)           // limited crafting
-	p.VarInt(s.ver.RegistryID("minecraft:dimension_type", dim))
-	p.String(dim)
-	p.Int64(0)                        // hashed seed (biome noise; unknown to us)
-	p.VarInt(gameModeID(pc.GameMode)) // game mode
-	p.VarInt(0)                       // previous game mode: none
-	p.Bool(false)                     // debug world
-	p.Bool(false)                     // flat (only changes the void fog height)
-	p.Bool(false)                     // no death location
-	p.VarInt(0)                       // portal cooldown
-	p.VarInt(63)                      // sea level
-	p.Bool(false)                     // online mode
-	p.Bool(false)                     // enforces secure chat
-	s.queue(v777.ClientboundPlayLogin, p)
+	s.writeSpawnInfo(p, dim, gameModeID(pc.GameMode))
+	p.Bool(false) // online mode
+	p.Bool(false) // enforces secure chat
+	s.queue(v778.ClientboundPlayLogin, p)
 
 	sp := w.Spawn()
 	p = s.packet()
@@ -172,14 +163,14 @@ func (s *Session) sendLogin(pc player.Config, w *world.World) {
 	p.Position(sp[0], sp[1], sp[2])
 	p.Float32(0)
 	p.Float32(0)
-	s.queue(v777.ClientboundPlaySetDefaultSpawnPosition, p)
+	s.queue(v778.ClientboundPlaySetDefaultSpawnPosition, p)
 
 	s.teleport(pc.Position[0], pc.Position[1], pc.Position[2], float32(pc.Rotation.Yaw()), float32(pc.Rotation.Pitch()))
 
 	p = s.packet()
 	p.Byte(13) // start waiting for level chunks
 	p.Float32(0)
-	s.queue(v777.ClientboundPlayGameEvent, p)
+	s.queue(v778.ClientboundPlayGameEvent, p)
 }
 
 // selfEntityID is the entity id a Java client knows itself by. Other entities get ids from the
@@ -201,5 +192,5 @@ func (s *Session) teleport(x, y, z float64, yaw, pitch float32) {
 	p.Float32(yaw)
 	p.Float32(pitch)
 	p.Int32(0) // nothing relative
-	s.queue(v777.ClientboundPlayPlayerPosition, p)
+	s.queue(v778.ClientboundPlayPlayerPosition, p)
 }

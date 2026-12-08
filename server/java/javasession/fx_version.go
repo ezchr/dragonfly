@@ -1,7 +1,7 @@
 package javasession
 
 import (
-	"github.com/df-mc/dragonfly/server/java/protocol/version"
+	"github.com/ezchr/go-mcjava/version"
 )
 
 // The entity, fx, effect and text code computes 26.3 (v777) ids. For a client of an older version
@@ -12,8 +12,8 @@ import (
 type legacyIDs struct {
 	v *version.Version
 
-	sound, particle, block, item, mobEffect, attribute, argumentType []int32
-	damageType, jukeboxSong                                          []int32
+	sound, particle, block, item, mobEffect, attribute []int32
+	damageType, jukeboxSong                            []int32
 
 	// Ids of the old version's own registries the old-version code paths need.
 	particleBlock, particlePortal int32
@@ -33,7 +33,6 @@ var legacyTables = func() map[*version.Version]*legacyIDs {
 			item:           v.BuiltinTable("minecraft:item"),
 			mobEffect:      v.BuiltinTable("minecraft:mob_effect"),
 			attribute:      v.BuiltinTable("minecraft:attribute"),
-			argumentType:   v.BuiltinTable("minecraft:command_argument_type"),
 			damageType:     v.SyncedTable("minecraft:damage_type"),
 			jukeboxSong:    v.SyncedTable("minecraft:jukebox_song"),
 			particleBlock:  v.BuiltinID("minecraft:particle_type", "minecraft:block"),

@@ -6,8 +6,8 @@ import (
 
 	"github.com/df-mc/dragonfly/server/entity"
 	"github.com/df-mc/dragonfly/server/item"
-	v777 "github.com/df-mc/dragonfly/server/java/protocol/v777"
 	"github.com/df-mc/dragonfly/server/world"
+	v778 "github.com/ezchr/go-mcjava/v778"
 	"github.com/go-gl/mathgl/mgl64"
 )
 
@@ -18,7 +18,7 @@ func TestCustomName(t *testing.T) {
 		e := tx.AddEntity(h)
 		s.viewCustomName(e, 7)
 		out := s.take()
-		if len(out) != 1 || out[0].id != v777.ClientboundPlaySetEntityData {
+		if len(out) != 1 || out[0].id != v778.ClientboundPlaySetEntityData {
 			t.Fatalf("want one set_entity_data, got %d packets", len(out))
 		}
 		b := out[0].w.B

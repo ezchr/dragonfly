@@ -6,4 +6,4 @@
 // Regenerate with GOWORK=off go generate ./server/java/javamap from the repository root.
 package javamap
 
-//go:generate go run ../internal/javamapupdate -java 26.3 -reports ../../../../refs/mojang-26.3/generated/reports -biomes ../protocol/v777/registries.go -out . -sounds ../javasession/fx_customsound_gen.go
+//go:generate go run ../internal/javamapupdate -java 26.4 -reports ../../../../refs/mojang-26.4/generated/reports -out . -sounds ../javasession/fx_customsound_gen.go

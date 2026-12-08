@@ -1836,6 +1836,18 @@ func (p *Player) ReleaseItem() {
 	p.updateState()
 }
 
+// CancelUsingItem stops the Player using its item without releasing it (a bow is not fired, food is
+// not eaten): what a Java client asks for when it stops using an item another way than letting go.
+func (p *Player) CancelUsingItem() {
+	if p.shield.input {
+		p.SetShieldBlockingInput(false)
+	}
+	if p.usingItem {
+		p.usingItem = false
+		p.updateState()
+	}
+}
+
 // canRelease returns whether the player can release the item currently held in the main hand.
 func (p *Player) canRelease() bool {
 	held, left := p.HeldItems()
